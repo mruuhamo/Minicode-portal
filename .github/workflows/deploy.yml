@@ -1,4 +1,6 @@
-name: Deploy
+name: Deploy (dev)
+
+# Dev deployments. Production goes through release.yml (what-if + approval gate + smoke test).
 
 on:
   workflow_dispatch:
@@ -6,7 +8,7 @@ on:
       environment:
         description: Target environment
         type: choice
-        options: [dev, prod]
+        options: [dev]
         default: dev
       deployInfra:
         description: Deploy Bicep before the app
@@ -64,11 +66,11 @@ jobs:
           sku: flexconsumption
           remote-build: true
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
       - name: Smoke test
         run: |
           host=$(az functionapp show -g "rg-minicode-${{ inputs.environment }}" -n "${{ steps.app.outputs.name }}" --query defaultHostName -o tsv)
-          for i in 1 2 3 4 5; do
-            curl -fsS "https://$host/api/health" && exit 0
-            sleep 15
-          done
-          exit 1
+          python scripts/smoke_test.py "https://$host"

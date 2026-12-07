@@ -196,6 +196,8 @@ class Api:
 
     def _handle(self, req: ApiRequest, cid: str) -> ApiResponse:
         path = req.path.split("?", 1)[0]
+        if req.method.upper() == "GET" and re.fullmatch(r"/?(?:api/)?health/?", path):
+            return ApiResponse(200, {"status": "ok"}, dict(JSON_HEADERS))  # unauthenticated liveness probe
         matched = [(m, rx.match(path), admin, h) for m, rx, admin, h in self.routes if rx.match(path)]
         if not matched:
             return error(404, "not found")

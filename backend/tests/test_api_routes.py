@@ -192,3 +192,14 @@ def test_admin_patch_limits_keywords(api) -> None:  # noqa: ANN001
     assert call(api, "PATCH", f"/api/manage/minicodes/{doc}", body={"keywords": ["x" * 101]})[0] == 400
     status, body = call(api, "PATCH", f"/api/manage/minicodes/{doc}", body={"keywords": ["bicep", " ", "bicep "]})
     assert status == 200
+
+
+def test_health_is_unauthenticated(api) -> None:  # noqa: ANN001
+    class Deny:
+        admin_role = "Learning.Admin"
+
+        def require(self, headers, admin=False):  # noqa: ANN001, ANN202
+            raise AssertionError("health must not authenticate")
+
+    api.c.authenticator = Deny()
+    assert call(api, "GET", "/api/health") == (200, {"status": "ok"})

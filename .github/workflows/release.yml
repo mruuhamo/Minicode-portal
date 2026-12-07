@@ -1,0 +1,130 @@
+name: Release (prod)
+
+# Production release: CI -> what-if preview -> manual approval (GitHub environment 'prod'
+# with required reviewers) -> infra + Functions deploy -> smoke test -> frontend bundle artifact.
+# See docs/runbook.md for the one-time setup (OIDC federated credential, environments, secrets).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      deployInfra:
+        description: Deploy Bicep before the app
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  what-if:
+    needs: ci
+    runs-on: ubuntu-latest
+    # 'prod-plan' holds the same AZURE_* secrets as 'prod' but has no reviewers, so the preview
+    # is ready for the approver to read before they approve the 'prod' job.
+    environment: prod-plan
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: What-if (prod)
+        run: |
+          {
+            echo '## Infrastructure what-if (prod)'
+            echo '```'
+            az deployment sub what-if \
+              --location ${{ vars.AZURE_LOCATION || 'swedencentral' }} \
+              --template-file infra/main.bicep \
+              --parameters infra/env/prod.bicepparam \
+              --result-format ResourceIdOnly --no-pretty-print 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  frontend-bundle:
+    needs: ci
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run build   # app -> dist/app, library -> dist/lib
+      - uses: actions/upload-artifact@v4
+        with:
+          name: learning-section-${{ github.ref_name }}
+          path: frontend/dist
+          if-no-files-found: error
+
+  deploy:
+    needs: [what-if]
+    runs-on: ubuntu-latest
+    # Manual approval gate: configure required reviewers on the 'prod' environment.
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy infrastructure
+        id: infra
+        if: github.event_name == 'push' || inputs.deployInfra
+        run: |
+          az deployment sub create \
+            --name "minicode-prod-${{ github.run_number }}" \
+            --location ${{ vars.AZURE_LOCATION || 'swedencentral' }} \
+            --template-file infra/main.bicep \
+            --parameters infra/env/prod.bicepparam \
+            --query properties.outputs -o json > outputs.json
+          echo "functionApp=$(jq -r .functionAppName.value outputs.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve function app name
+        id: app
+        run: |
+          name="${{ steps.infra.outputs.functionApp }}"
+          if [ -z "$name" ]; then
+            name=$(az functionapp list -g rg-minicode-prod --query "[0].name" -o tsv)
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ steps.app.outputs.name }}
+          package: backend
+          sku: flexconsumption
+          remote-build: true
+
+      - name: Smoke test
+        env:
+          API_SCOPE: ${{ vars.SMOKE_TEST_SCOPE }}   # e.g. api://<apiClientId>/.default (optional)
+          PORTAL_ORIGIN: ${{ vars.PORTAL_ORIGIN }}  # optional CORS check
+        run: |
+          host=$(az functionapp show -g rg-minicode-prod -n "${{ steps.app.outputs.name }}" --query defaultHostName -o tsv)
+          if [ -n "$API_SCOPE" ]; then
+            export SMOKE_TEST_TOKEN=$(az account get-access-token --scope "$API_SCOPE" --query accessToken -o tsv)
+          fi
+          python scripts/smoke_test.py "https://$host" ${PORTAL_ORIGIN:+--origin "$PORTAL_ORIGIN"}

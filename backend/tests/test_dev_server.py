@@ -26,3 +26,26 @@ def test_dev_server_requires_json_for_writes() -> None:
         assert httpx.get(base).status_code == 200
     finally:
         server.shutdown()
+
+
+def test_smoke_test_script_passes_against_dev_server(indexed) -> None:  # noqa: ANN001
+    import importlib.util
+    from pathlib import Path
+
+    from minicode.api.routes import Api
+
+    path = Path(__file__).resolve().parents[2] / "scripts" / "smoke_test.py"
+    spec = importlib.util.spec_from_file_location("smoke_test", path)
+    smoke = importlib.util.module_from_spec(spec)  # type: ignore[arg-type]
+    spec.loader.exec_module(smoke)  # type: ignore[union-attr]
+
+    origin = "http://localhost:5173"
+    server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(Api(indexed), origin))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    try:
+        assert smoke.run(base, None, dev=True, origin=origin, query="bicep", attempts=1) == []
+        assert smoke.run(base, None, dev=False, origin=None, query="bicep", attempts=1) == [
+            "anonymous request is rejected (401)"]  # dev auth lets anonymous calls in: exactly what prod must not do
+    finally:
+        server.shutdown()
