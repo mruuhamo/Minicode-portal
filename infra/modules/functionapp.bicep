@@ -11,7 +11,7 @@ param appInsightsConnectionString string
 @description('Extra app settings (endpoints etc.).')
 param appSettings object = {}
 
-param pythonVersion string = '3.12'
+param pythonVersion string = '3.13' // keep in sync with python-version in .github/workflows/*.yml
 param maximumInstanceCount int = 40
 param instanceMemoryMB int = 2048
 

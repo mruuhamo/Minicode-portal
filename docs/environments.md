@@ -24,7 +24,7 @@ Region defaults to `swedencentral` (AI Services, Flex Consumption and AI Search 
 | `cosmos` | Cosmos DB serverless, db `minicode`, containers `recordings` (pk `/sourceId`) and `audit` (pk `/recordingId`, admin corrections), local auth disabled |
 | `search` | Azure AI Search (`basic`, semantic ranker free tier, system identity) |
 | `ai` | Azure AI Services (Foundry) account: `text-embedding-3-large`, `gpt-4.1-mini`; Speech via same account |
-| `functionapp` | Flex Consumption plan + Python 3.12 Function App, system identity, optional Easy Auth (Entra) |
+| `functionapp` | Flex Consumption plan + Python 3.13 Function App, system identity, optional Easy Auth (Entra) |
 | `rbac` | Function MI → Storage blob/queue/table, Key Vault secrets user, Search index + service contributor, OpenAI + Speech user, Cosmos data contributor. Search MI → OpenAI user, blob reader |
 | `budget` | Monthly consumption budget (only when `budgetContactEmails` is set) |
 

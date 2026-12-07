@@ -2,7 +2,7 @@
 name = "minicode-backend"
 version = "0.1.0"
 description = "Minicode Learning Section backend: ingestion, enrichment and search API (Azure Functions, Python)"
-requires-python = ">=3.11"
+requires-python = ">=3.13"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
@@ -10,7 +10,7 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 130
-target-version = "py311"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

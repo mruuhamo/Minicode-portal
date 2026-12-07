@@ -49,7 +49,7 @@ scripts/            smoke_test.py (post-deploy API check)
 
 ## Quick start
 
-Prerequisites: Python 3.11+, Node 24 (20+ works), and optionally the Azure CLI with Bicep. No Azure access is needed: everything runs against mocks.
+Prerequisites: Python 3.13 (the Functions runtime version; `azure-functions` 2.x needs it), Node 24, and optionally the Azure CLI with Bicep. No Azure access is needed: everything runs against mocks.
 
 ```powershell
 python -m venv .venv
