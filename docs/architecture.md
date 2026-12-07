@@ -81,3 +81,18 @@ After ingestion, the hourly timer (or `POST /api/manage/enrich`) runs the follow
 5. Serve hybrid search with facets and chunk timestamps through the Search API.
 
 Details are in [week3-enrichment-search.md](week3-enrichment-search.md).
+
+## Operations, monitoring and release (week 6)
+
+- **Monitoring** (`infra/modules/alerts.bicep`):
+  - Log alerts on App Insights for the API 5xx rate, API p95 latency, background Function failures, ingestion failures and poison messages, and Graph subscription renewal failures.
+  - A metric alert on AI Search throttling.
+  - All alerts go to the action group `ag-minicode-<env>` (prod alerts are severity 1).
+  - An operations workbook.
+- **Correlation:** every API response carries `X-Correlation-Id`, error bodies include `correlationId`, and API log lines include it.
+- **Cost** (`infra/modules/budget.bicep`): a monthly budget with alerts at 50/80/100 % of actual spend and 100 % of forecast. See [cost-estimate.md](cost-estimate.md).
+- **Release:**
+  - `ci.yml` covers lint, tests, pip-audit and npm audit.
+  - `deploy.yml` deploys dev.
+  - `release.yml` releases prod: CI → what-if → **manual approval** on the `prod` environment → Bicep + Functions → `scripts/smoke_test.py`. It also uploads the frontend bundle as an artifact for the portal team.
+- **Runbook:** [runbook.md](runbook.md). The security review is in [review-log.md](review-log.md).

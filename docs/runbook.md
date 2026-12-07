@@ -19,7 +19,7 @@ This runbook covers how to set up, release, verify, roll back and operate the Mi
 
 ## 2. Release to production
 
-1. Merge to `main` with CI green.
+1. Merge to `main` with CI green. Before the **first** release, a human reviewer signs off the [review log](review-log.md).
 2. Tag the release: `git tag v1.0.0 && git push origin v1.0.0`. Alternatively, run **Release (prod)** manually from the Actions tab.
 3. The workflow [release.yml](../.github/workflows/release.yml) runs these jobs:
    - **ci**: the same jobs as the PR CI, i.e. ruff, pytest, pip-audit, frontend lint/typecheck/tests/build and npm audit.

@@ -3,7 +3,7 @@
 Review scope: the backend (`backend/`, Python Functions + local dev server), the frontend (`frontend/`), the workflows
 and the Bicep. The review combined an AI security review with a manual pass over auth, input validation, secrets, CORS,
 SSRF, the Graph webhook, error handling, logging and dependencies. A human reviewer should still sign off on this log
-before the production release ([runbook](runbook.md), step 0).
+before the production release ([runbook](runbook.md#2-release-to-production), open item 20 in the [final report](final-report.md#open-items)).
 
 ## Findings and fixes
 

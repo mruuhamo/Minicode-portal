@@ -23,6 +23,8 @@ def make_handler(api: Api, cors_origin: str | None) -> type[BaseHTTPRequestHandl
             if self.command in ("POST", "PATCH") and not (self.headers.get("Content-Type") or "").startswith(
                     "application/json"):
                 # Forces a CORS preflight, so other websites can't drive the (admin-by-default) dev server.
+                if length:
+                    self.rfile.read(length)  # drain, else the unread body makes the socket reset (WinError 10053)
                 self.send_response(415)
                 self.send_header("Content-Length", "0")
                 self.end_headers()

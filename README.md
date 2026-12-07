@@ -2,7 +2,7 @@
 
 Searchable learning library in the company portal for internal **minicode** recordings (Teams channel recordings stored in SharePoint/Stream). Recordings are ingested via Microsoft Graph, transcribed (Azure AI Speech when no transcript exists), enriched with an LLM (normalized title, summary, presenter, topic tags, level) and indexed in Azure AI Search for hybrid search with facets.
 
-See [docs/architecture.md](docs/architecture.md) for the diagram and component map.
+**Start here:** [final report](docs/final-report.md) (status, decisions, open items) · [user guide](docs/user-guide.md) · [runbook](docs/runbook.md) (release and operations) · [demo script](docs/demo-script.md) · [architecture](docs/architecture.md)
 
 ## Status
 
@@ -13,6 +13,7 @@ See [docs/architecture.md](docs/architecture.md) for the diagram and component m
 | 3 | Enrichment & search: LLM enrichment, model comparison, embeddings, AI Search index, Search API (Entra) | ✅ code done against mocks - see [docs/week3-enrichment-search.md](docs/week3-enrichment-search.md) |
 | 4 | Learning section: React listing/search/filters, detail page with video + jump-to-timestamp, MSAL, embeddable library | ✅ MVP demo against mocks - see [docs/week4-frontend.md](docs/week4-frontend.md) |
 | 5 | Process & pilot: admin view, Graph change notifications → queue → delta sync, publishing process, pilot kit | ✅ code done against mocks - see [docs/week5-process-pilot.md](docs/week5-process-pilot.md) |
+| 6 | Hardening & handover: security review, monitoring + cost alerts, prod release workflow with approval gate, runbook, user guide | ✅ done - pilot fixes pending feedback - see [docs/final-report.md](docs/final-report.md) |
 
 No real Azure / SharePoint access yet. The real Graph and Speech clients are implemented, but they run against an in-process **mock cloud** built from sample data (`MINICODE_SOURCE=mock`). Switching to the real services is configuration only.
 
@@ -42,10 +43,13 @@ infra/              Bicep: main.bicep (subscription scope), modules/, env/{dev,p
 frontend/           Vite + React + TS Learning section: standalone app + embeddable library (week 4)
   src/                LearningSection, pages, components, admin view, typed API client, MSAL auth, video players, telemetry hook
   public/demo/        demo video for the local mock-data player
-.github/workflows/  ci.yml, infra.yml, deploy.yml
+scripts/            smoke_test.py (post-deploy API check)
+.github/workflows/  ci.yml, infra.yml, deploy.yml (dev), release.yml (prod, approval gate)
 ```
 
-## Quickstart
+## Quick start
+
+Prerequisites: Python 3.11+, Node 24 (20+ works), and optionally the Azure CLI with Bicep. No Azure access is needed: everything runs against mocks.
 
 ```powershell
 python -m venv .venv
@@ -104,3 +108,9 @@ az deployment sub what-if -l swedencentral -f infra\main.bicep -p infra\env\dev.
 - [Process & pilot](docs/week5-process-pilot.md): admin view, automatic ingestion (change notifications), feedback button and telemetry hook, open questions
 - [How to publish a minicode](docs/minicode-process.md), for presenters and organizers
 - Pilot kit: [plan](docs/pilot-plan.md), [feedback form](docs/pilot-feedback-form.md), [feedback log](docs/pilot-feedback-log.md)
+
+## Week 6 deliverables
+
+- [Final report](docs/final-report.md): goals vs delivered, architecture, decisions, risks, **consolidated open items**, pilot status
+- [Code review log](docs/review-log.md), [cost estimate](docs/cost-estimate.md), [release runbook](docs/runbook.md), [smoke test](scripts/smoke_test.py)
+- [User guide](docs/user-guide.md), [demo script](docs/demo-script.md), [pilot fix triage](docs/pilot-fixes.md)

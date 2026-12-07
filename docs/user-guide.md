@@ -1,0 +1,102 @@
+# Minicode Learning - user guide
+
+The **Learning** section of the portal lets you find and watch our internal minicode recordings: short talks recorded in
+the minicode Teams channel. Every recording is transcribed, summarised and tagged automatically, so you can search
+*what was said*, not only the titles.
+
+- [For everyone](#for-everyone)
+- [For admins (curators)](#for-admins-curators)
+- [For presenters](#for-presenters)
+- [Problems and feedback](#problems-and-feedback)
+
+## For everyone
+
+You sign in with your normal company account. Every employee can see every minicode.
+
+### Browse
+
+The start page lists the minicodes, newest first. Each card shows the title, presenter, date, level (100 = intro ...
+400 = expert) and topic tags.
+
+![Listing](screenshots/listing.png)
+
+### Search
+
+- Type in the search box and press **Enter**. The search matches titles, summaries **and transcripts**, in Finnish or
+  English, and finds related wording too (it is semantic, not only exact words).
+- Results show the matching **transcript passages** with the matched words highlighted and the time in the
+  recording, e.g. `12:34`.
+- **Click a passage** to open the recording at that moment.
+
+![Search results](screenshots/search.png)
+
+### Filter
+
+- Narrow the list by **topic**, **presenter** and **date range** in the filter panel. The numbers next to each filter
+  value show how many minicodes match.
+- Filters and the search text are kept in the page address, so you can **bookmark or share** a filtered view (for
+  example *all Security minicodes from this year*).
+- **Clear filters** resets everything.
+
+### Watch
+
+The detail page has the video player, the AI-written summary, tags, presenter and date. Opening it from a search
+passage starts playback at that time. If the video doesn't play, you may not have access to the original Teams channel
+recording in SharePoint/Stream. Ask the minicode organisers.
+
+![Detail](screenshots/detail.png)
+
+### Keyboard and screen readers
+
+Everything works with the keyboard (**Tab** / **Shift+Tab**, **Enter**). Filters, results and the player have labels
+for screen readers. Report any accessibility issue through the feedback link.
+
+### Good to know
+
+- Titles, summaries and tags are produced by AI and checked by curators. They can be wrong. The recording is the
+  source of truth.
+- New minicodes appear automatically, usually within 2 hours of the recording being saved in the channel.
+- Recordings that Teams has expired or deleted disappear from the Learning section as well.
+
+## For admins (curators)
+
+Admins have the **Learning.Admin** role (requested from the portal team). An **Admin** link then appears in the
+Learning section.
+
+![Admin list](screenshots/admin-list.png)
+
+### Review queue
+
+- **Needs review** (the default view) lists minicodes where the AI was unsure, enrichment failed, or nothing has been
+  enriched yet. Work through this list about once a week.
+- **All** and **Hidden** show everything else. Filter by title or presenter.
+
+### Correct a minicode
+
+Open a minicode to edit its title, summary, presenter, date, topics (from the [taxonomy](taxonomy.md) only), content
+type, level, or to **hide** it (for example a non-minicode upload or a recording that must not be shown).
+
+![Admin edit](screenshots/admin-edit.png)
+
+- Next to each field you see the **AI value**. Fields you changed get an *edited by admin* badge.
+- **Your corrections always win:** re-running the AI never overwrites them. **Revert to AI value** removes your
+  correction for that field.
+- Titles should follow the [naming convention](naming-convention.md): `Minicode: <topic> - <presenter>`.
+- **Re-enrich with AI** re-runs the AI for this minicode (e.g. after the transcript was fixed). **Reindex search**
+  pushes the current data to search again if results look stale.
+- **Change history** shows who changed what and when.
+
+Changes are visible in search within a few seconds.
+
+## For presenters
+
+See **[How to publish a minicode](minicode-process.md)**: name the meeting, pick tags, record with transcription on,
+and check that it appears.
+
+## Problems and feedback
+
+- Use the **Feedback** link in the Learning section. It goes to a short form.
+- Something is wrong with one minicode (title, tags, presenter)? Tell an admin, or use the feedback form and include
+  the link.
+- A recording is missing more than a day after the session? Check that it was recorded *in the minicode channel*, then
+  contact the minicode organisers.
