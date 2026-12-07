@@ -6,7 +6,8 @@ speech scripts). Only the API surface used by this project is emulated:
 
 Graph   GET /sites/{site}/drive, /drives/{d}/root:/{path}:/children|content,
         /drives/{d}/items/{id}[/children], /drives/{d}/root/delta?token=...
-        (paging via @odata.nextLink, 401 without bearer token, optional 429 throttling)
+        (paging via @odata.nextLink, 401 without bearer token, optional 429 throttling),
+        POST/PATCH/DELETE /subscriptions (validationToken handshake via the optional `webhook` callback)
 Speech  POST /speechtotext/transcriptions:submit, GET/DELETE /speechtotext/transcriptions/{id},
         GET .../{id}/files, result file download (NotStarted -> Running -> Succeeded)
 """
@@ -17,6 +18,7 @@ import hashlib
 import json
 import re
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
@@ -65,9 +67,12 @@ class MockCloud:
     speech_polls: int = 2  # GETs before a job succeeds
     fail_speech_for: set[str] = field(default_factory=set)  # recording ids whose Speech job fails
     throttle_next: int = 0  # next N Graph requests get 429 + Retry-After
+    # Called on subscription create with a validationToken; returns (status, body) like the real webhook would.
+    webhook: Callable[[str], tuple[int, str]] | None = None
 
     def __post_init__(self) -> None:
         spec = json.loads((self.samples_dir / "recordings.json").read_text(encoding="utf-8"))
+        self.spec: dict[str, Any] = spec
         self.site_id: str = spec["site_id"]
         self.drive_id: str = spec["drive_id"]
         self.folder: str = spec["folder"]
@@ -76,6 +81,7 @@ class MockCloud:
         self.speech_scripts: dict[str, Path] = {}
         self.jobs: dict[str, _Job] = {}
         self.requests: list[httpx.Request] = []
+        self.subscriptions: dict[str, dict[str, Any]] = {}
         self.version = 0
         self._folder_ids: dict[str, str] = {}
         self._ensure_folder(self.folder)
@@ -200,9 +206,11 @@ class MockCloud:
         if self.throttle_next > 0:
             self.throttle_next -= 1
             return _json({"error": {"code": "TooManyRequests"}}, 429, {"Retry-After": "1"})
+        path = request.url.path.removeprefix("/v1.0")
+        if path == "/subscriptions" or path.startswith("/subscriptions/"):
+            return self._subscriptions(request, path)
         if request.method != "GET":
             return _error(405, "methodNotAllowed")
-        path = request.url.path.removeprefix("/v1.0")
         params = {k: v[0] for k, v in parse_qs(request.url.query.decode()).items()}
         d = re.escape(self.drive_id)
         if m := re.fullmatch(r"/sites/([^/]+)/drive", path):
@@ -229,6 +237,51 @@ class MockCloud:
         if re.fullmatch(rf"/drives/{d}/root/delta", path):
             return self._delta(params.get("token"))
         return _error(400, "invalidRequest", path)
+
+    def _subscriptions(self, request: httpx.Request, path: str) -> httpx.Response:
+        """Graph /subscriptions: create (with the validationToken handshake), renew, delete."""
+        if request.method == "POST" and path == "/subscriptions":
+            body = json.loads(request.content or b"{}")
+            missing = [k for k in ("changeType", "notificationUrl", "resource", "expirationDateTime") if not body.get(k)]
+            if missing:
+                return _error(400, "invalidRequest", f"missing {missing}")
+            if body["resource"] != f"/drives/{self.drive_id}/root":
+                return _error(400, "invalidRequest", "only the drive root supports subscriptions")
+            expires = datetime.fromisoformat(body["expirationDateTime"].replace("Z", "+00:00"))
+            if expires - self.now > timedelta(minutes=42300):
+                return _error(400, "invalidRequest", "expirationDateTime too far in the future")
+            if self.webhook is not None:
+                token = f"validation-{uuid.uuid4().hex}"
+                status, echoed = self.webhook(token)
+                if status != 200 or echoed != token:
+                    return _error(400, "invalidRequest", "Subscription validation request failed")
+            sub = {**body, "id": str(uuid.uuid4())}
+            self.subscriptions[sub["id"]] = sub
+            return _json({k: v for k, v in sub.items() if k != "clientState"}, 201)
+        sid = path.removeprefix("/subscriptions/")
+        sub = self.subscriptions.get(sid)
+        if sub is None:
+            return _error(404, "ResourceNotFound", sid)
+        if request.method == "PATCH":
+            sub["expirationDateTime"] = json.loads(request.content)["expirationDateTime"]
+            return _json({k: v for k, v in sub.items() if k != "clientState"})
+        if request.method == "DELETE":
+            del self.subscriptions[sid]
+            return httpx.Response(204)
+        if request.method == "GET":
+            return _json({k: v for k, v in sub.items() if k != "clientState"})
+        return _error(405, "methodNotAllowed")
+
+    def notification_payload(self, client_state: str | None = None) -> dict[str, Any]:
+        """What Graph POSTs to the webhook after a change in the drive (one entry per active subscription)."""
+        return {"value": [{
+            "subscriptionId": sid,
+            "clientState": sub.get("clientState") if client_state is None else client_state,
+            "changeType": "updated",
+            "resource": sub["resource"],
+            "subscriptionExpirationDateTime": sub["expirationDateTime"],
+            "tenantId": "00000000-0000-0000-0000-000000000000",
+        } for sid, sub in self.subscriptions.items()]}
 
     @staticmethod
     def _public(item: dict[str, Any]) -> dict[str, Any]:

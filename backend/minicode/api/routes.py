@@ -4,6 +4,8 @@ GET   /api/minicodes                 ?tags=&contentType=&level=&presenter=&langu
 GET   /api/minicodes/{id}            detail + chapters (timestamps)
 GET   /api/search                    ?q=&tags=&presenter=&from=&to=... facets + grouped chunk hits with timestamps
 GET   /api/taxonomy                  tag ids + labels for the filter UI
+GET   /api/me                        signed-in user, roles and isAdmin (drives the admin view in the SPA)
+GET   /api/manage/minicodes           admin list ?needsReview=true|false&hidden=&q=&top=&skip= (incl. hidden/unenriched)
 GET   /api/manage/minicodes/{id}      admin view (LLM output, overrides, audit)
 PATCH /api/manage/minicodes/{id}      title/tag/summary corrections (override LLM values; null reverts)
 POST  /api/manage/enrich              {"force": bool, "ids": [...]} enrich + index
@@ -111,6 +113,34 @@ def paging(req: ApiRequest, default_top: int) -> tuple[int, int]:
 Handler = Callable[[ApiRequest, Principal, dict[str, str]], ApiResponse]
 
 
+def admin_row(doc: dict[str, Any]) -> dict[str, Any]:
+    """Compact catalogue row for the admin list, including docs that are hidden or not enriched yet."""
+    enrichment = doc.get("enrichment") or {}
+    reasons = []
+    if not enrichment:
+        reasons.append("not enriched")
+    elif enrichment.get("needsReview"):
+        reasons.append("low confidence or invalid LLM output")
+    if doc.get("enrichmentError"):
+        reasons.append("enrichment error")
+    return {
+        "id": doc["id"],
+        "title": doc.get("title") or doc.get("rawTitle"),
+        "rawTitle": doc.get("rawTitle"),
+        "presenter": doc.get("presenter"),
+        "date": doc.get("date"),
+        "topics": doc.get("topics") or [],
+        "contentType": doc.get("contentType"),
+        "level": doc.get("level"),
+        "hidden": bool(doc.get("hidden")),
+        "overriddenFields": doc.get("overriddenFields") or [],
+        "needsReview": bool(reasons),
+        "reviewReasons": reasons,
+        "enrichedAt": enrichment.get("enrichedAt"),
+        "model": enrichment.get("model"),
+    }
+
+
 class Api:
     """`components` is a minicode.settings.Components (or a test double with the same attributes)."""
 
@@ -122,6 +152,8 @@ class Api:
             ("GET", r"minicodes/(?P<id>[^/]+)", False, self.get_minicode),
             ("GET", r"search", False, self.search),
             ("GET", r"taxonomy", False, self.taxonomy),
+            ("GET", r"me", False, self.me),
+            ("GET", r"manage/minicodes", True, self.admin_list),
             ("GET", r"manage/minicodes/(?P<id>[^/]+)", True, self.admin_get),
             ("PATCH", r"manage/minicodes/(?P<id>[^/]+)", True, self.admin_patch),
             ("POST", r"manage/enrich", True, self.admin_enrich),
@@ -189,8 +221,34 @@ class Api:
                 for dim in ("topic", "content_type", "level")}
         return ApiResponse(200, {**body, "version": t.version})
 
+    def me(self, req: ApiRequest, p: Principal, _: dict[str, str]) -> ApiResponse:
+        """Who am I + may I use the admin view. App roles live in the API access token, not the SPA ID token."""
+        admin_role = self.c.authenticator.admin_role
+        return ApiResponse(200, {"name": p.display, "roles": list(p.roles), "isAdmin": admin_role in p.roles,
+                                 "adminRole": admin_role, "isDev": p.is_dev})
+
     # --- admin endpoints ------------------------------------------------------------------------
 
+    def admin_list(self, req: ApiRequest, p: Principal, _: dict[str, str]) -> ApiResponse:
+        top, skip = paging(req, 50)
+        needs_review = (req.one("needsReview") or "").lower()
+        if needs_review not in ("", "true", "false"):
+            raise BadRequest("needsReview must be true or false")
+        hidden = (req.one("hidden") or "").lower()
+        if hidden not in ("", "true", "false"):
+            raise BadRequest("hidden must be true or false")
+        q = (req.one("q", "") or "").casefold()
+        rows = [admin_row(d) for d in self.c.repository.list() if d.get("status") != "deleted"]
+        counts = {"total": len(rows), "needsReview": sum(r["needsReview"] for r in rows),
+                  "hidden": sum(r["hidden"] for r in rows)}
+        if needs_review:
+            rows = [r for r in rows if r["needsReview"] == (needs_review == "true")]
+        if hidden:
+            rows = [r for r in rows if r["hidden"] == (hidden == "true")]
+        if q:
+            rows = [r for r in rows if q in " ".join(str(r.get(k) or "") for k in ("title", "rawTitle", "presenter")).casefold()]
+        rows.sort(key=lambda r: (r.get("date") or "", r["id"]), reverse=True)
+        return ApiResponse(200, {"count": len(rows), "counts": counts, "items": rows[skip:skip + top]})
     def admin_get(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
         view = self.c.search_service.get_minicode(args["id"], admin=True)
         if view is None:

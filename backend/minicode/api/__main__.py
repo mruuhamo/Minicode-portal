@@ -40,7 +40,7 @@ def make_handler(api: Api, cors_origin: str | None) -> type[BaseHTTPRequestHandl
             if cors_origin:
                 self.send_header("Access-Control-Allow-Origin", cors_origin)
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
+                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Dev-Roles")
             self.end_headers()
 
     return Handler

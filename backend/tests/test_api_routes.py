@@ -7,7 +7,7 @@ import pytest
 
 from minicode.api.routes import Api, ApiRequest
 
-BICEP = "01MOCK8849C117E2EDD9"
+BICEP = "Minicode_ Bicep private registry"  # raw title prefix: mock ids hash the date-relative file name
 NON_ADMIN = {"X-Dev-Roles": "none"}
 
 
@@ -17,7 +17,7 @@ def api(indexed) -> Api:  # noqa: ANN001
 
 
 def rid(api: Api, prefix: str = BICEP) -> str:
-    return next(d["id"] for d in api.c.repository.list() if d["id"].startswith(prefix))
+    return next(d["id"] for d in api.c.repository.list() if (d.get("rawTitle") or "").startswith(prefix))
 
 
 def call(api: Api, method: str, path: str, headers: dict[str, str] | None = None, body: Any = None, **params: str):  # noqa: ANN201
@@ -115,3 +115,41 @@ def test_invalid_json_body(api) -> None:  # noqa: ANN001
 
 def test_missing_index_is_503(demo) -> None:  # noqa: ANN001
     assert Api(demo).handle(ApiRequest("GET", "/api/search", {"q": ["bicep"]})).status == 503
+
+def test_me_reports_roles_and_admin_flag(api) -> None:  # noqa: ANN001
+    status, body = call(api, "GET", "/api/me")
+    assert status == 200 and body["isAdmin"] is True and body["isDev"] is True and "Learning.Admin" in body["roles"]
+    status, body = call(api, "GET", "/api/me", NON_ADMIN)
+    assert status == 200 and body["isAdmin"] is False and body["roles"] == []
+
+
+def test_admin_list_filters_and_requires_role(api) -> None:  # noqa: ANN001
+    assert call(api, "GET", "/api/manage/minicodes", NON_ADMIN)[0] == 403
+    status, body = call(api, "GET", "/api/manage/minicodes")
+    assert status == 200 and body["count"] == body["counts"]["total"] == 7
+    row = body["items"][0]
+    assert {"id", "title", "rawTitle", "needsReview", "reviewReasons", "overriddenFields", "enrichedAt", "hidden"} <= set(row)
+    dates = [i["date"] for i in body["items"]]
+    assert dates == sorted(dates, reverse=True)
+
+    doc = api.c.repository.get(rid(api))
+    doc["enrichment"]["needsReview"] = True
+    api.c.repository.upsert(doc)
+    status, body = call(api, "GET", "/api/manage/minicodes", needsReview="true")
+    assert [i["id"] for i in body["items"]] == [doc["id"]] and body["counts"]["needsReview"] == 1
+    assert body["items"][0]["reviewReasons"] == ["low confidence or invalid LLM output"]
+    assert call(api, "GET", "/api/manage/minicodes", needsReview="false")[1]["count"] == 6
+
+    assert call(api, "PATCH", f"/api/manage/minicodes/{doc['id']}", body={"hidden": True})[0] == 200
+    status, body = call(api, "GET", "/api/manage/minicodes", hidden="true")
+    assert [i["id"] for i in body["items"]] == [doc["id"]]
+    assert call(api, "GET", "/api/manage/minicodes", q="bicep")[1]["items"][0]["id"] == doc["id"]
+    assert call(api, "GET", "/api/manage/minicodes", needsReview="maybe")[0] == 400
+
+
+def test_admin_list_flags_unenriched_docs(demo) -> None:  # noqa: ANN001
+    api = Api(demo)
+    api.c.repository.upsert({"id": "raw-1", "rawTitle": "Minicode_ new upload", "date": "2026-01-01"})
+    status, body = call(api, "GET", "/api/manage/minicodes", needsReview="true")
+    row = next(i for i in body["items"] if i["id"] == "raw-1")
+    assert row["title"] == "Minicode_ new upload" and row["reviewReasons"] == ["not enriched"]

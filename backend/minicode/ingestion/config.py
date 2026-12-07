@@ -12,6 +12,7 @@ from minicode.ingestion.audio import AudioExtractor, DownloadAudioExtractor, Ffm
 from minicode.ingestion.fakes import SPEECH_ENDPOINT, MockCloud
 from minicode.ingestion.graph import GraphClient, GraphRecordingSource
 from minicode.ingestion.http import StaticTokenProvider
+from minicode.ingestion.notifications import SubscriptionManager
 from minicode.ingestion.pipeline import IngestionPipeline, PipelineConfig
 from minicode.ingestion.speech import SpeechBatchClient, SpeechOptions
 from minicode.paths import REPO_ROOT
@@ -32,7 +33,8 @@ class Settings:
     speech_locale: str = "fi-FI"
     candidate_locales: tuple[str, ...] = ("fi-FI", "en-US")
     lookback_days: int = 365
-
+    notification_url: str = ""  # public https URL of the graph/notifications webhook (incl. ?code=<function key>)
+    client_state: str = ""  # shared secret echoed by Graph in every notification (Key Vault reference in Azure)
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
         env = os.environ if env is None else env
@@ -53,6 +55,8 @@ class Settings:
                 x.strip() for x in env.get("SPEECH_CANDIDATE_LOCALES", "fi-FI,en-US").split(",") if x.strip()
             ),
             lookback_days=int(env.get("BACKFILL_LOOKBACK_DAYS", default.lookback_days)),
+            notification_url=env.get("GRAPH_NOTIFICATION_URL", ""),
+            client_state=env.get("GRAPH_CLIENT_STATE", ""),
         )
 
 
@@ -98,3 +102,15 @@ def build_pipeline(
         raise ValueError(f"unknown MINICODE_SOURCE {s.source!r}")
 
     return IngestionPipeline(source, store, speech=speech, audio=audio if speech else None, config=config, clock=clock)
+
+
+def build_subscription_manager(s: Settings, pipeline: IngestionPipeline,
+                               clock: Callable[[], datetime] | None = None) -> SubscriptionManager:
+    """Subscription manager sharing the pipeline's Graph client (same auth, same mock cloud) and blob store."""
+    if not s.notification_url or not s.client_state:
+        raise ValueError("GRAPH_NOTIFICATION_URL and GRAPH_CLIENT_STATE are required for change notifications")
+    source = pipeline.source
+    if not isinstance(source, GraphRecordingSource):
+        raise ValueError("change notifications need the Graph recording source")
+    return SubscriptionManager(source.client, pipeline.store, lambda: source.drive_id, s.notification_url, s.client_state,
+                               clock=clock or (lambda: datetime.now(UTC)))

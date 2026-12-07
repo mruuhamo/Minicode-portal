@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:01.000 --> 00:00:09.200
+<v Sanna Koskinen>Hi everyone! This minicode is about Durable Functions patterns we used in an order-processing integration.</v>
+
+00:00:09.800 --> 00:00:21.400
+<v Sanna Koskinen>The first pattern is function chaining: each activity does one step, and the orchestrator calls them in order with automatic checkpoints.</v>
+
+00:00:22.000 --> 00:00:35.600
+<v Sanna Koskinen>The second is fan-out fan-in. We validate hundreds of order lines in parallel and aggregate the results when every activity has finished.</v>
+
+00:00:36.200 --> 00:00:48.900
+<v Sanna Koskinen>The third is the human interaction pattern: the orchestration waits for an approval event, with a durable timer as the timeout.</v>
+
+00:00:49.500 --> 00:00:56.300
+<v Jukka Heikkinen>How do you deploy a new version while orchestrations are still running?</v>
+
+00:00:56.900 --> 00:01:10.400
+<v Sanna Koskinen>Orchestrator code must stay deterministic, so breaking changes go to a new task hub or a new orchestrator name. That was our biggest lesson.</v>
+
+00:01:11.000 --> 00:01:22.800
+<v Jukka Heikkinen>Did you look at Logic Apps for the approval flow instead?</v>
+
+00:01:23.400 --> 00:01:36.100
+<v Sanna Koskinen>We did. Durable Functions won because all the business rules were already in Python and we wanted unit tests for the orchestration.</v>
+
+00:01:36.700 --> 00:01:44.900
+<v Sanna Koskinen>The sample code is in our internal repo. Thanks for listening!</v>

@@ -86,5 +86,16 @@
       "speech": "enterprise-ai-search.txt",
       "_comment": "older than 12 months"
     }
-  ]
+  ],
+  "new_items": [
+    {
+      "stem": "Minicode_ Durable Functions patterns",
+      "days_ago": 0,
+      "organizer": "Sanna Koskinen",
+      "email": "sanna.koskinen@contoso.com",
+      "duration_min": 2,
+      "transcript": "durable-functions.vtt"
+    }
+  ],
+  "_comment_new_items": "Recorded 'just now' by the change-notification demo (python -m minicode.ingestion notify-demo); not part of the initial drive."
 }

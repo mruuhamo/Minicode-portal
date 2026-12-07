@@ -66,3 +66,38 @@ def test_enrich_and_index_then_http_routes(fa) -> None:  # noqa: ANN001
     ok = manage(func.HttpRequest("PATCH", f"http://localhost/api/manage/minicodes/{rid}", route_params={"id": rid},
                                  body=json.dumps({"topics": ["devops-iac"]}).encode()))
     assert ok.status_code == 200 and json.loads(ok.get_body())["topics"] == ["devops-iac"]
+
+
+class _Out:
+    def __init__(self) -> None:
+        self.value = None
+
+    def set(self, value) -> None:  # noqa: ANN001
+        self.value = value
+
+
+def test_graph_webhook_function_validates_and_enqueues(monkeypatch: pytest.MonkeyPatch) -> None:
+    import function_app
+
+    monkeypatch.setenv("GRAPH_CLIENT_STATE", "s3cret-client-state-value")
+    hook = _user_function(function_app.graph_notifications)
+    out = _Out()
+    resp = hook(func.HttpRequest("POST", "/api/graph/notifications", params={"validationToken": "tok"}, body=b""), out)
+    assert resp.status_code == 200 and resp.get_body() == b"tok" and resp.mimetype == "text/plain" and out.value is None
+
+    body = json.dumps({"value": [{"subscriptionId": "s1", "clientState": "s3cret-client-state-value"}]}).encode()
+    resp = hook(func.HttpRequest("POST", "/api/graph/notifications", body=body), out)
+    assert resp.status_code == 202 and json.loads(out.value)["subscriptionIds"] == ["s1"]
+
+    out = _Out()
+    forged = json.dumps({"value": [{"subscriptionId": "s1", "clientState": "nope"}]}).encode()
+    assert hook(func.HttpRequest("POST", "/api/graph/notifications", body=forged), out).status_code == 403 and out.value is None
+
+
+def test_me_and_admin_list_routes(fa) -> None:  # noqa: ANN001
+    fa.enrich_and_index()
+    me = json.loads(_user_function(fa.me)(func.HttpRequest("GET", "http://localhost/api/me", body=b"")).get_body())
+    assert me["isAdmin"] is True
+    resp = _user_function(fa.manage_list)(func.HttpRequest("GET", "http://localhost/api/manage/minicodes?needsReview=false",
+                                                           body=b""))
+    assert resp.status_code == 200 and json.loads(resp.get_body())["count"] == 7

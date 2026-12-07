@@ -11,6 +11,12 @@ Operations:
 * POST /api/manage/ingest?mode=backfill|incremental   manual ingestion run (function key)  &days=N &force=true
 * timer `ingest_timer` (BACKFILL_SCHEDULE, default hourly): incremental ingest -> enrich changed -> index
 
+Automatic ingestion (week 5, NOTIFICATIONS_ENABLED=true):
+* POST /api/graph/notifications   Graph webhook (function key + clientState): validationToken echo, enqueue -> 202
+* queue `notification_worker` (NOTIFICATION_QUEUE): coalesced incremental sync -> enrich -> index
+* timer `subscription_timer` (SUBSCRIPTION_SCHEDULE): create / renew the Graph subscription before expiry
+* GET  /api/me, GET /api/manage/minicodes (admin list) for the admin view
+
 Functions never block on Speech: submitted jobs are polled by the next run (manifest state).
 """
 
@@ -25,7 +31,8 @@ from functools import cache
 import azure.functions as func
 
 from minicode.api.routes import Api, ApiRequest
-from minicode.ingestion.config import Settings, build_pipeline
+from minicode.ingestion.config import Settings, build_pipeline, build_store, build_subscription_manager
+from minicode.ingestion.notifications import SyncWorker, handle_webhook
 from minicode.ingestion.pipeline import PipelineConfig, RunSummary
 from minicode.settings import AppSettings, Components
 
@@ -94,6 +101,16 @@ def taxonomy(req: func.HttpRequest) -> func.HttpResponse:
     return _dispatch(req)
 
 
+@app.route(route="me", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+def me(req: func.HttpRequest) -> func.HttpResponse:
+    return _dispatch(req)
+
+
+@app.route(route="manage/minicodes", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+def manage_list(req: func.HttpRequest) -> func.HttpResponse:
+    return _dispatch(req)
+
+
 @app.route(route="manage/minicodes/{id}", methods=["GET", "PATCH"], auth_level=func.AuthLevel.ANONYMOUS)
 def manage_minicode(req: func.HttpRequest) -> func.HttpResponse:
     return _dispatch(req)
@@ -140,3 +157,49 @@ def ingest_timer(timer: func.TimerRequest) -> None:
     log.info("ingestion %s: %s errors=%d", summary.mode, dict(summary.outcomes), len(summary.errors))
     if os.environ.get("ENRICHMENT_ENABLED", "true").lower() == "true":
         log.info("enrichment: %s", enrich_and_index())
+
+
+# --- automatic ingestion: Graph change notifications -> Storage queue -> delta sync ---------------
+
+def _notifications_enabled() -> bool:
+    return os.environ.get("NOTIFICATIONS_ENABLED", "false").lower() == "true"
+
+
+# Function key level: GRAPH_NOTIFICATION_URL embeds ?code=<key>; clientState is checked as well.
+@app.route(route="graph/notifications", methods=["POST"])
+@app.queue_output(arg_name="out", queue_name="%NOTIFICATION_QUEUE%", connection="AzureWebJobsStorage")
+def graph_notifications(req: func.HttpRequest, out: func.Out[str]) -> func.HttpResponse:
+    result = handle_webhook(req.params, req.get_body() or b"", os.environ.get("GRAPH_CLIENT_STATE", ""))
+    if result.messages:
+        out.set(json.dumps(result.messages[0]))  # one coalesced message per webhook call
+    return func.HttpResponse(result.body, status_code=result.status, mimetype=result.content_type)
+
+
+def _ingest_and_enrich() -> dict:
+    summary = _run("incremental")
+    result: dict = {"outcomes": dict(summary.outcomes), "errors": len(summary.errors)}
+    if os.environ.get("ENRICHMENT_ENABLED", "true").lower() == "true":
+        result["enrichment"] = enrich_and_index()
+    return result
+
+
+def _subscription_manager():  # noqa: ANN202
+    settings = Settings.from_env()
+    return build_subscription_manager(settings, build_pipeline(settings))
+
+
+@app.queue_trigger(arg_name="msg", queue_name="%NOTIFICATION_QUEUE%", connection="AzureWebJobsStorage")
+def notification_worker(msg: func.QueueMessage) -> None:
+    settings = Settings.from_env()
+    worker = SyncWorker(build_store(settings), _ingest_and_enrich,
+                        on_subscription_lost=lambda: _subscription_manager().ensure())
+    log.info("notification sync: %s", worker.handle(json.loads(msg.get_body())))
+
+
+@app.timer_trigger(schedule="%SUBSCRIPTION_SCHEDULE%", arg_name="timer", run_on_startup=False, use_monitor=True)
+def subscription_timer(timer: func.TimerRequest) -> None:
+    """Create/renew the Graph subscription before it expires (the hourly delta timer is the safety net)."""
+    if not _notifications_enabled():
+        log.info("change notifications disabled (NOTIFICATIONS_ENABLED != true)")
+        return
+    log.info("graph subscription: %s", _subscription_manager().ensure())

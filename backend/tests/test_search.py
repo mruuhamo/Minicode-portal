@@ -16,11 +16,11 @@ from minicode.search.schema import chunks_index, facetable, field_names, recordi
 from minicode.search.service import stream_embed_url, timestamp_url
 from minicode.taxonomy import load_taxonomy
 
-BICEP = "01MOCK8849C117E2EDD9"
+BICEP = "Minicode_ Bicep private registry"  # raw title prefix: mock ids hash the date-relative file name
 
 
 def rid(components, prefix: str) -> str:  # noqa: ANN001
-    return next(d["id"] for d in components.repository.list() if d["id"].startswith(prefix))
+    return next(d["id"] for d in components.repository.list() if (d.get("rawTitle") or "").startswith(prefix))
 
 
 # --- schema -------------------------------------------------------------------------------------
