@@ -14,6 +14,11 @@ describe("withStartTime", () => {
     const url = new URL(withStartTime(withStartTime(detail.embedUrl!, 60), 0));
     expect(JSON.parse(url.searchParams.get("embed")!)).not.toHaveProperty("st");
   });
+
+  it("refuses non-https URLs", () => {
+    expect(withStartTime("javascript:alert(1)", 5)).toBe("about:blank");
+    expect(withStartTime("http://contoso.sharepoint.com/x", 5)).toBe("about:blank");
+  });
 });
 
 describe("choosePlayer", () => {

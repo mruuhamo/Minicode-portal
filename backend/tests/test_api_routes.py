@@ -153,3 +153,42 @@ def test_admin_list_flags_unenriched_docs(demo) -> None:  # noqa: ANN001
     status, body = call(api, "GET", "/api/manage/minicodes", needsReview="true")
     row = next(i for i in body["items"] if i["id"] == "raw-1")
     assert row["title"] == "Minicode_ new upload" and row["reviewReasons"] == ["not enriched"]
+
+
+def test_correlation_id_is_echoed_or_generated(api) -> None:  # noqa: ANN001
+    resp = api.handle(ApiRequest("GET", "/api/minicodes", {}, {"X-Correlation-Id": "abc-123"}, b""))
+    assert resp.headers["X-Correlation-Id"] == "abc-123"
+    resp = api.handle(ApiRequest("GET", "/api/nope", {}, {"x-correlation-id": "bad value\r\nX-Evil: 1"}, b""))
+    cid = resp.headers["X-Correlation-Id"]
+    assert resp.status == 404 and len(cid) == 32 and resp.body["correlationId"] == cid
+
+
+def test_filter_values_are_bounded(api) -> None:  # noqa: ANN001
+    assert call(api, "GET", "/api/minicodes", presenter="x" * 201)[0] == 400
+    assert call(api, "GET", "/api/search", q="bicep", presenter=",".join(f"p{i}" for i in range(21)))[0] == 400
+
+
+def test_upstream_errors_are_mapped(api, monkeypatch) -> None:  # noqa: ANN001
+    import httpx
+
+    from minicode.ingestion.http import HttpError
+
+    def fail(status: int):  # noqa: ANN202
+        def raiser(*_: Any, **__: Any) -> None:
+            raise HttpError(httpx.Response(status, request=httpx.Request("POST", "https://s.example/x?sig=secret")))
+        return raiser
+
+    monkeypatch.setattr(api.c.search_service, "search", fail(400))
+    status, body = call(api, "GET", "/api/search", q="bicep")
+    assert status == 400 and body["error"] == "invalid query"
+    monkeypatch.setattr(api.c.search_service, "search", fail(503))
+    status, body = call(api, "GET", "/api/search", q="bicep")
+    assert status == 502 and "secret" not in json.dumps(body)
+
+
+def test_admin_patch_limits_keywords(api) -> None:  # noqa: ANN001
+    doc = rid(api)
+    assert call(api, "PATCH", f"/api/manage/minicodes/{doc}", body={"keywords": ["k"] * 21})[0] == 400
+    assert call(api, "PATCH", f"/api/manage/minicodes/{doc}", body={"keywords": ["x" * 101]})[0] == 400
+    status, body = call(api, "PATCH", f"/api/manage/minicodes/{doc}", body={"keywords": ["bicep", " ", "bicep "]})
+    assert status == 200

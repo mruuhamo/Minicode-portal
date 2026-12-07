@@ -25,3 +25,16 @@ out/
 # OS / editors
 .DS_Store
 Thumbs.db
+
+# Local environment / secrets
+.env
+.env.*
+!.env.example
+*.local
+.azure/
+
+# Test / tool output
+test-results/
+playwright-report/
+coverage/
+*.log

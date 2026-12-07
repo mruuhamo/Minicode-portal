@@ -17,7 +17,7 @@ from minicode.ingestion.notifications import (
     SyncWorker,
     handle_webhook,
 )
-from minicode.storage import INVENTORY, LocalBlobStore, get_json
+from minicode.storage import INVENTORY, LocalBlobStore, get_json, put_json
 
 SECRET = "s3cret-client-state-value"
 URL = "https://func.example.net/api/graph/notifications?code=abc"
@@ -192,3 +192,26 @@ def test_cli_notify_demo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys
     assert "running the backfill first" in out and "HTTP 202" in out
     assert '"ingested_vtt": 1' in out and "covered by sync" in out
     assert not list((tmp_path / "queue").glob("*.json"))
+
+
+def test_worker_ignores_unknown_subscription(tmp_path: Path) -> None:
+    store = LocalBlobStore(tmp_path)
+    put_json(store, INVENTORY, SUBSCRIPTION_PATH, {"id": "current"})
+    syncs: list[int] = []
+    worker = SyncWorker(store, lambda: syncs.append(1) or {}, clock=lambda: NOW)
+    body = {"value": [{"subscriptionId": "stale", "clientState": SECRET}]}
+    stale = handle_webhook({}, json.dumps(body).encode(), SECRET, clock=lambda: NOW).messages[0]
+    assert worker.handle(stale)["skipped"] == "unknown subscription" and syncs == []
+    body["value"][0]["subscriptionId"] = "current"
+    ok = handle_webhook({}, json.dumps(body).encode(), SECRET, clock=lambda: NOW).messages[0]
+    assert worker.handle(ok)["synced"] and syncs == [1]
+
+
+def test_http_errors_redact_query_strings() -> None:
+    import httpx
+
+    from minicode.ingestion.http import redact_url
+
+    assert redact_url("https://x.blob.core.windows.net/a.mp4?sv=1&sig=SECRET") == "https://x.blob.core.windows.net/a.mp4?<redacted>"
+    err = HttpError(httpx.Response(403, request=httpx.Request("GET", "https://dl.example/f?tempauth=SECRET")))
+    assert "SECRET" not in str(err)

@@ -7,12 +7,13 @@ or `<client-id>`), signed RS256 with keys from the tenant's JWKS endpoint. Check
 - admin endpoints: app role `Learning.Admin` in the `roles` claim
 
 AUTH_MODE=dev skips token validation and returns a fixed principal. It is refused when
-MINICODE_ENVIRONMENT is prod, and logged loudly otherwise.
+MINICODE_ENVIRONMENT is prod or when running in Azure (WEBSITE_INSTANCE_ID set), and logged loudly otherwise.
 """
 
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 from collections.abc import Mapping
@@ -79,6 +80,7 @@ class JwksCache:
         self.clock = clock
         self._keys: dict[str, Any] = {}
         self._fetched = float("-inf")
+        self._retry_at = float("-inf")
         self._lock = threading.Lock()
 
     def _refresh(self) -> None:
@@ -92,14 +94,20 @@ class JwksCache:
 
     def get(self, kid: str) -> Any:
         with self._lock:
-            age = self.clock() - self._fetched
-            if age > self.ttl or (kid not in self._keys and age > self.min_refresh):
+            now = self.clock()
+            age = now - self._fetched
+            due = age > self.ttl or (kid not in self._keys and age > self.min_refresh)
+            if due and now >= self._retry_at:
                 try:
                     self._refresh()  # key rollover: unknown kid triggers a (rate-limited) refresh
                 except httpx.HTTPError as e:
+                    # Back off: retry after min_refresh instead of on every request while the endpoint is down.
+                    self._retry_at = now + self.min_refresh
                     if not self._keys:
                         raise AuthError(503, f"signing keys unavailable: {e}", "temporarily_unavailable") from e
                     log.warning("JWKS refresh failed, using cached keys: %s", e)
+            if not self._keys:
+                raise AuthError(503, "signing keys unavailable", "temporarily_unavailable")
             if kid not in self._keys:
                 raise AuthError(401, "unknown signing key")
             return self._keys[kid]
@@ -195,10 +203,17 @@ class DevAuthenticator:
         return authorize(self.authenticate(headers), admin, self.admin_role, self.read_scope)
 
 
+def running_in_azure() -> bool:
+    """App Service / Functions set WEBSITE_INSTANCE_ID; `func start` and the local dev server do not."""
+    return bool(os.environ.get("WEBSITE_INSTANCE_ID"))
+
+
 def build_authenticator(settings: Any, transport: httpx.BaseTransport | None = None) -> Authenticator:
     if settings.auth_mode == "dev":
         if settings.environment.lower() in PROD_ENVIRONMENTS:
             raise RuntimeError("AUTH_MODE=dev is not allowed when MINICODE_ENVIRONMENT=prod")
+        if running_in_azure():
+            raise RuntimeError("AUTH_MODE=dev is only allowed locally, not in an Azure-hosted Function App")
         log.warning("AUTH_MODE=dev: API authentication is DISABLED (environment=%s)", settings.environment)
         return DevAuthenticator(settings.dev_user, settings.dev_roles, settings.admin_role, settings.read_scope)
     if settings.auth_mode == "entra":

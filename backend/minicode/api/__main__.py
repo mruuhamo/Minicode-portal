@@ -20,6 +20,13 @@ def make_handler(api: Api, cors_origin: str | None) -> type[BaseHTTPRequestHandl
         def _dispatch(self) -> None:
             parts = urlsplit(self.path)
             length = int(self.headers.get("Content-Length") or 0)
+            if self.command in ("POST", "PATCH") and not (self.headers.get("Content-Type") or "").startswith(
+                    "application/json"):
+                # Forces a CORS preflight, so other websites can't drive the (admin-by-default) dev server.
+                self.send_response(415)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             req = ApiRequest(self.command, parts.path, parse_qs(parts.query, keep_blank_values=True),
                              dict(self.headers.items()), self.rfile.read(length) if length else b"")
             resp = api.handle(req)
@@ -29,7 +36,7 @@ def make_handler(api: Api, cors_origin: str | None) -> type[BaseHTTPRequestHandl
                 self.send_header(k, v)
             if cors_origin:
                 self.send_header("Access-Control-Allow-Origin", cors_origin)
-            self.send_header("Content-Length", str(len(payload)))
+                self.send_header("Access-Control-Expose-Headers", "X-Correlation-Id")
             self.end_headers()
             self.wfile.write(payload)
 
@@ -40,7 +47,7 @@ def make_handler(api: Api, cors_origin: str | None) -> type[BaseHTTPRequestHandl
             if cors_origin:
                 self.send_header("Access-Control-Allow-Origin", cors_origin)
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Dev-Roles")
+                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Dev-Roles, X-Correlation-Id")
             self.end_headers()
 
     return Handler

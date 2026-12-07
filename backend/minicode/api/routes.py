@@ -19,18 +19,32 @@ from __future__ import annotations
 import json
 import logging
 import re
+import uuid
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
 from minicode.api.auth import AuthError, Principal
 from minicode.enrichment.repository import PatchError, apply_patch, validate_patch
+from minicode.ingestion.http import HttpError
 from minicode.search.backend import Filters, IndexNotFound
 from minicode.taxonomy import load_taxonomy
 
 log = logging.getLogger(__name__)
 MAX_TOP = 100
 JSON_HEADERS = {"Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store"}
+CORRELATION_HEADER = "X-Correlation-Id"
+_SAFE_ID = re.compile(r"^[A-Za-z0-9._:-]{1,64}$")
+
+
+def correlation_id(headers: Mapping[str, str]) -> str:
+    """Reuses a caller-supplied id (X-Correlation-Id / x-ms-client-request-id) if it is safe, else a new one."""
+    lower = {k.lower(): v for k, v in headers.items()}
+    for name in ("x-correlation-id", "x-ms-client-request-id"):
+        value = (lower.get(name) or "").strip()
+        if _SAFE_ID.match(value):
+            return value
+    return uuid.uuid4().hex
 
 
 @dataclass
@@ -81,9 +95,19 @@ def error(status: int, message: str, **extra: Any) -> ApiResponse:
     return ApiResponse(status, {"error": message, **extra})
 
 
+MAX_FILTER_VALUES = 20
+MAX_FILTER_LENGTH = 200
+
+
+def _bounded(values: list[str], name: str) -> list[str]:
+    if len(values) > MAX_FILTER_VALUES or any(len(v) > MAX_FILTER_LENGTH for v in values):
+        raise BadRequest(f"{name}: at most {MAX_FILTER_VALUES} values of up to {MAX_FILTER_LENGTH} characters")
+    return values
+
+
 def parse_filters(req: ApiRequest, include_hidden: bool = False) -> Filters:
     taxonomy = load_taxonomy()
-    tags = req.many("tags", "topics")
+    tags = _bounded(req.many("tags", "topics"), "tags")
     unknown = [t for t in tags if t not in taxonomy.topic.tag_ids()]
     if unknown:
         raise BadRequest(f"unknown tags: {', '.join(unknown)}")
@@ -93,8 +117,9 @@ def parse_filters(req: ApiRequest, include_hidden: bool = False) -> Filters:
     try:
         levels = [int(v) for v in req.many("level")]
         return Filters(
-            topics=tags, content_types=content_types, levels=levels, presenters=req.many("presenter"),
-            languages=req.many("language"), date_from=req.one("from"), date_to=req.one("to"), include_hidden=include_hidden,
+            topics=tags, content_types=content_types, levels=levels, presenters=_bounded(req.many("presenter"), "presenter"),
+            languages=_bounded(req.many("language"), "language"), date_from=req.one("from"), date_to=req.one("to"),
+            include_hidden=include_hidden,
         )
     except ValueError as e:
         raise BadRequest("level must be an integer and from/to must be YYYY-MM-DD") from e
@@ -162,6 +187,14 @@ class Api:
             self.routes.append((method, re.compile(rf"^/?(?:api/)?{pattern}/?$"), admin, handler))
 
     def handle(self, req: ApiRequest) -> ApiResponse:
+        cid = correlation_id(req.headers)
+        resp = self._handle(req, cid)
+        resp.headers[CORRELATION_HEADER] = cid
+        if resp.status >= 400 and isinstance(resp.body, dict):
+            resp.body.setdefault("correlationId", cid)
+        return resp
+
+    def _handle(self, req: ApiRequest, cid: str) -> ApiResponse:
         path = req.path.split("?", 1)[0]
         matched = [(m, rx.match(path), admin, h) for m, rx, admin, h in self.routes if rx.match(path)]
         if not matched:
@@ -188,8 +221,14 @@ class Api:
             return error(404, str(e) or "not found")
         except IndexNotFound:
             return error(503, "search index not built yet - run enrichment/indexing (POST /api/manage/enrich)")
+        except HttpError as e:
+            if e.status_code == 400:  # e.g. AI Search rejected an over-long filter: client error, not a 500
+                log.warning("backend rejected request %s %s [%s]: %s", req.method, path, cid, e)
+                return error(400, "invalid query")
+            log.exception("upstream error on %s %s [%s]", req.method, path, cid)
+            return error(502 if e.status_code >= 500 else 500, "upstream service error")
         except Exception:  # noqa: BLE001 - never leak internals
-            log.exception("unhandled API error on %s %s", req.method, path)
+            log.exception("unhandled API error on %s %s [%s]", req.method, path, cid)
             return error(500, "internal error")
 
     # --- read endpoints -------------------------------------------------------------------------

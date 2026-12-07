@@ -7,6 +7,7 @@
  */
 export function withStartTime(embedUrl: string, seconds: number): string {
   const url = new URL(embedUrl);
+  if (url.protocol !== "https:") return "about:blank"; // never frame javascript:/data:/http: URLs
   let embed: Record<string, unknown> = {};
   try {
     embed = JSON.parse(url.searchParams.get("embed") ?? "{}") as Record<string, unknown>;

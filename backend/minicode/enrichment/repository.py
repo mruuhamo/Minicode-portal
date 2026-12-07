@@ -124,7 +124,9 @@ def validate_patch(patch: dict[str, Any], taxonomy: Taxonomy | None = None) -> d
                 bad = [v for v in value if v not in t.topic.tag_ids()]
                 if bad or not value:
                     raise PatchError(f"unknown topic tags {bad}; allowed: {', '.join(t.topic.tag_ids())}")
-            clean[key] = list(dict.fromkeys(v.strip() for v in value))
+            elif len(value) > 20 or any(len(v) > 100 for v in value):
+                raise PatchError("'keywords' allows at most 20 keywords of up to 100 characters")
+            clean[key] = list(dict.fromkeys(v.strip() for v in value if v.strip()))
         elif key == "contentType":
             if value not in t.content_type.tag_ids():
                 raise PatchError(f"'contentType' must be one of {', '.join(t.content_type.tag_ids())}")

@@ -26,6 +26,8 @@ jobs:
         run: ruff check .
       - name: Test
         run: pytest -q
+      - name: Dependency audit
+        run: pip-audit -r requirements.txt
       - name: Inventory report is up to date
         run: |
           python -m minicode.inventory
@@ -44,6 +46,8 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      - name: Dependency audit
+        run: npm audit --audit-level=high
       - name: Lint
         run: npm run lint
       - name: Type-check

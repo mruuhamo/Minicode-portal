@@ -246,12 +246,23 @@ class SyncWorker:
     clock: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
     on_subscription_lost: Callable[[], Any] | None = None
 
+    def _known_subscription(self) -> str | None:
+        if not self.store.exists(INVENTORY, SUBSCRIPTION_PATH):
+            return None
+        return get_json(self.store, INVENTORY, SUBSCRIPTION_PATH).get("id")
+
     def last_sync(self) -> dict[str, Any] | None:
         if not self.store.exists(INVENTORY, LAST_SYNC_PATH):
             return None
         return get_json(self.store, INVENTORY, LAST_SYNC_PATH)
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any]:
+        known = self._known_subscription()
+        ids = set(message.get("subscriptionIds") or [])
+        if known and ids and known not in ids:
+            # A stale or foreign subscription that still knows the clientState: ignore, the delta timer is the safety net.
+            log.warning("ignoring notification for unknown subscription(s) %s", sorted(ids))
+            return {"skipped": "unknown subscription", "message": message.get("id")}
         events = set(message.get("lifecycleEvents") or [])
         if events & {"subscriptionRemoved", "reauthorizationRequired"} and self.on_subscription_lost:
             self.on_subscription_lost()

@@ -132,3 +132,31 @@ def test_build_authenticator_guards() -> None:
     assert isinstance(build_authenticator(_settings(auth_mode="entra", tenant_id=TENANT, api_client_id=CLIENT)), EntraAuthenticator)
     with pytest.raises(RuntimeError, match="unknown"):
         build_authenticator(_settings(auth_mode="none"))
+
+
+def test_jwks_failure_backs_off(key) -> None:  # noqa: ANN001
+    from minicode.api.auth import JwksCache
+
+    calls: list[int] = []
+    now = [1000.0]
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        calls.append(1)
+        return httpx.Response(500)
+
+    cache = JwksCache("https://login.example/keys", transport=httpx.MockTransport(handler), clock=lambda: now[0])
+    for _ in range(3):
+        with pytest.raises(AuthError) as e:
+            cache.get("k1")
+        assert e.value.status == 503
+    assert len(calls) == 1  # no refetch storm while the endpoint is down
+    now[0] += 301
+    with pytest.raises(AuthError):
+        cache.get("k1")
+    assert len(calls) == 2
+
+
+def test_dev_auth_refused_when_running_in_azure(monkeypatch) -> None:  # noqa: ANN001
+    monkeypatch.setenv("WEBSITE_INSTANCE_ID", "abc123")
+    with pytest.raises(RuntimeError, match="only allowed locally"):
+        build_authenticator(_settings())

@@ -50,7 +50,14 @@ class HttpError(RuntimeError):
     def __init__(self, response: httpx.Response) -> None:
         self.status_code = response.status_code
         self.body = response.text[:2000]
-        super().__init__(f"{response.request.method} {response.request.url} -> {response.status_code}: {self.body[:300]}")
+        super().__init__(f"{response.request.method} {redact_url(str(response.request.url))} -> {response.status_code}: "
+                         f"{self.body[:300]}")
+
+
+def redact_url(url: str) -> str:
+    """Drops the query string: SAS tokens and pre-authenticated download links must not end up in logs."""
+    base, sep, _ = url.partition("?")
+    return f"{base}?<redacted>" if sep else base
 
 
 class RestClient:

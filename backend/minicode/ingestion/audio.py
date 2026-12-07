@@ -7,6 +7,7 @@ from the Graph `downloadUrl`, so the video is never held in memory or written to
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -15,8 +16,15 @@ from typing import Protocol
 
 import httpx
 
+from minicode.ingestion.http import redact_url
+
 AUDIO_CONTENT_TYPE = "audio/mp4"
 AUDIO_EXTENSION = "m4a"
+_URL = re.compile(r"https?://\S+")
+
+
+def _redact_urls(text: str) -> str:
+    return _URL.sub(lambda m: redact_url(m.group(0)), text)
 
 
 class AudioExtractor(Protocol):
@@ -56,7 +64,8 @@ class FfmpegAudioExtractor:
             out = Path(tmp) / f"audio.{AUDIO_EXTENSION}"
             proc = subprocess.run(self.command(source_url, out), capture_output=True, timeout=self.timeout, check=False)
             if proc.returncode != 0:
-                raise RuntimeError(f"ffmpeg failed ({proc.returncode}): {proc.stderr.decode(errors='replace')[-500:]}")
+                stderr = proc.stderr.decode(errors="replace")[-500:]
+                raise RuntimeError(f"ffmpeg failed ({proc.returncode}): {_redact_urls(stderr)}")
             return out.read_bytes()
 
 
