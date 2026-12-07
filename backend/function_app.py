@@ -155,6 +155,7 @@ def ingest_timer(timer: func.TimerRequest) -> None:
         return
     summary = _run("incremental")
     log.info("ingestion %s: %s errors=%d", summary.mode, dict(summary.outcomes), len(summary.errors))
+    _log_ingestion_errors(summary)
     if os.environ.get("ENRICHMENT_ENABLED", "true").lower() == "true":
         log.info("enrichment: %s", enrich_and_index())
 
@@ -175,8 +176,15 @@ def graph_notifications(req: func.HttpRequest, out: func.Out[str]) -> func.HttpR
     return func.HttpResponse(result.body, status_code=result.status, mimetype=result.content_type)
 
 
+def _log_ingestion_errors(summary) -> None:  # noqa: ANN001
+    # Stable "ingestion errors:" prefix: the "ingestion failures" alert (infra/modules/alerts.bicep) matches it.
+    if summary.errors:
+        log.error("ingestion errors: %d item(s) failed: %s", len(summary.errors), summary.errors[:5])
+
+
 def _ingest_and_enrich() -> dict:
     summary = _run("incremental")
+    _log_ingestion_errors(summary)
     result: dict = {"outcomes": dict(summary.outcomes), "errors": len(summary.errors)}
     if os.environ.get("ENRICHMENT_ENABLED", "true").lower() == "true":
         result["enrichment"] = enrich_and_index()

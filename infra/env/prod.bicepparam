@@ -11,4 +11,5 @@ param apiClientId = '' // TODO: backend API app registration (prod)
 param corsAllowedOrigins = [] // TODO: portal production origin(s)
 param minicodeSiteId = '' // TODO: after Sites.Selected grant
 param monthlyBudget = 300
-param budgetContactEmails = [] // TODO: add owner e-mail(s) to enable the budget
+param budgetContactEmails = [] // optional extra recipients; RG Owners + alertEmails always get budget alerts
+param alertEmails = [] // TODO: ops / portal team e-mail(s) for alerts and budget

@@ -78,9 +78,16 @@ param speechLocale string = 'fi-FI'
 @description('Monthly budget for the resource group. 0 = no budget.')
 param monthlyBudget int = 0
 
+@description('Extra budget e-mail recipients (resource group Owners and the alert action group are always notified).')
 param budgetContactEmails array = []
 
 param budgetStartDate string = utcNow('yyyy-MM-01')
+
+@description('Deploy the week 6 alerts, action group and operations workbook.')
+param alertsEnabled bool = true
+
+@description('E-mail recipients of operational alerts and budget alerts (ops / portal team).')
+param alertEmails array = []
 
 var namePrefix = '${workload}-${environmentName}'
 // Globally unique names need a suffix; keep it stable per subscription + env.
@@ -235,14 +242,29 @@ module rbac 'modules/rbac.bicep' = {
   }
 }
 
-module budget 'modules/budget.bicep' = if (monthlyBudget > 0 && !empty(budgetContactEmails)) {
+module alerts 'modules/alerts.bicep' = if (alertsEnabled) {
+  scope: rg
+  name: 'alerts'
+  params: {
+    location: location
+    namePrefix: namePrefix
+    tags: allTags
+    appInsightsId: monitoring.outputs.appInsightsId
+    searchServiceId: search.outputs.id
+    alertEmails: alertEmails
+    severity: environmentName == 'prod' ? 1 : 3
+  }
+}
+
+module budget 'modules/budget.bicep' = if (monthlyBudget > 0) {
   scope: rg
   name: 'budget'
   params: {
     name: 'budget-${namePrefix}'
     amount: monthlyBudget
     startDate: budgetStartDate
-    contactEmails: budgetContactEmails
+    contactEmails: union(budgetContactEmails, alertEmails)
+    actionGroupId: alertsEnabled ? alerts!.outputs.actionGroupId : ''
   }
 }
 
