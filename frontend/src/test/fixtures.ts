@@ -1,4 +1,4 @@
-import type { MinicodeDetail, MinicodeSummary, Page, SearchResponse, Taxonomy } from "../api/types";
+import type { AdminDetail, AdminPage, Me, MinicodeDetail, MinicodeSummary, Page, SearchResponse, Taxonomy } from "../api/types";
 
 export const taxonomy: Taxonomy = {
   topic: [
@@ -108,5 +108,60 @@ export const detail: MinicodeDetail = {
   chapters: [
     { start: 0, end: 125, startLabel: "00:00", speakers: ["Aino Virtanen"], preview: "Welcome everyone", url: null },
     { start: 125, end: 190, startLabel: "02:05", speakers: ["Aino Virtanen"], preview: "Pushing to the registry", url: null },
+  ],
+};
+
+export const reader: Me = { name: "dev.user@localhost", roles: [], isAdmin: false, adminRole: "Learning.Admin", isDev: true };
+export const admin: Me = { ...reader, roles: ["Learning.Admin"], isAdmin: true };
+
+export const adminPage: AdminPage = {
+  count: 1,
+  counts: { total: 2, needsReview: 1, hidden: 0 },
+  items: [
+    {
+      id: bicep.id,
+      title: bicep.title,
+      rawTitle: "Minicode_ Bicep private registry-20260212_093000-Meeting Recording",
+      presenter: bicep.presenter,
+      date: bicep.date,
+      topics: bicep.topics,
+      contentType: "demo",
+      level: 300,
+      hidden: false,
+      overriddenFields: ["title"],
+      needsReview: true,
+      reviewReasons: ["low confidence or invalid LLM output"],
+      enrichedAt: "2026-11-03T08:00:00+00:00",
+      model: "mock-llm",
+    },
+  ],
+};
+
+export const adminDetail: AdminDetail = {
+  ...detail,
+  rawTitle: "Minicode_ Bicep private registry-20260212_093000-Meeting Recording",
+  organizer: "Aino Virtanen",
+  hidden: false,
+  overrides: { title: bicep.title },
+  overriddenFields: ["title"],
+  llm: {
+    title: "Bicep modules in a private registry",
+    summary: bicep.summary,
+    presenter: "Aino Virtanen",
+    date: "2026-11-02",
+    topics: ["devops-iac"],
+    content_type: "demo",
+    level: 300,
+  },
+  enrichment: { model: "mock-llm", enrichedAt: "2026-11-03T08:00:00+00:00", needsReview: true },
+  enrichmentError: null,
+  audit: [
+    {
+      id: "a1",
+      recordingId: bicep.id,
+      at: "2026-11-04T09:15:00+00:00",
+      user: "admin@contoso.com",
+      changes: { title: { from: "Bicep modules in a private registry", to: bicep.title } },
+    },
   ],
 };

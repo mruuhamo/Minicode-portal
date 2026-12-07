@@ -1,16 +1,21 @@
 import type { IPublicClientApplication } from "@azure/msal-browser";
 import { MsalProvider } from "@azure/msal-react";
-import { useMemo, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { BrowserRouter, Route, Routes, useInRouterContext } from "react-router";
+import { AdminEditPage } from "./admin/AdminEditPage";
+import { AdminGuard } from "./admin/AdminGuard";
+import { AdminListPage } from "./admin/AdminListPage";
 import { createApiClient, type TokenProvider } from "./api/client";
-import type { Taxonomy } from "./api/types";
+import type { Me, Taxonomy } from "./api/types";
 import { AuthGate } from "./auth/AuthGate";
 import { createMsalTokenProvider } from "./auth/msal";
-import { LearningContext, type LearningContextValue } from "./context";
+import { SectionNav } from "./components/SectionNav";
+import { LearningContext, type DevRole, type LearningContextValue } from "./context";
 import { DetailPage } from "./pages/DetailPage";
 import { ListingPage } from "./pages/ListingPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import type { PlayerMode, PlayerOptions } from "./player/types";
+import { safeTelemetry, type TelemetryHandler } from "./telemetry";
 import "./styles.css";
 
 export interface LearningSectionProps {
@@ -31,8 +36,19 @@ export interface LearningSectionProps {
   player?: PlayerMode | PlayerOptions;
   /** HTML5 video used for every minicode when the Stream embed isn't available (local demo with mock data). */
   demoVideoUrl?: string;
+  /** Pilot feedback form (e.g. Microsoft Forms). Shows a "Give feedback" button when set. */
+  feedbackUrl?: string;
+  /** Usage events without user identifiers (see `TelemetryEvent`); wire to Application Insights `trackEvent`. */
+  onTelemetry?: TelemetryHandler;
+  /**
+   * Local development only (API with AUTH_MODE=dev): show a role switch that sends `X-Dev-Roles` so the reader and
+   * admin views can be tried without Entra. Never enable it in the portal.
+   */
+  devRoleToggle?: boolean;
   className?: string;
 }
+
+const DEV_ROLE_KEY = "mcl-dev-role";
 
 const normalizeBase = (basePath: string) => {
   const trimmed = basePath.replace(/\/+$/, "");
@@ -50,8 +66,17 @@ function cached<T>(load: () => Promise<T>): () => Promise<T> {
   };
 }
 
+function initialDevRole(): DevRole {
+  try {
+    return sessionStorage.getItem(DEV_ROLE_KEY) === "reader" ? "reader" : "admin";
+  } catch {
+    return "admin";
+  }
+}
+
 /**
- * The Learning section: minicode listing with search and filters, and a detail page with video and jump-to-timestamp.
+ * The Learning section: minicode listing with search and filters, a detail page with video and jump-to-timestamp,
+ * and the admin view (`admin`, Learning.Admin role only) for correcting titles and tags.
  *
  * Mount it either inside the portal's own React Router (a route like `/learning/*`; pass the same `basePath`), or
  * standalone, in which case it creates its own `BrowserRouter` with `basename={basePath}`.
@@ -64,15 +89,23 @@ export function LearningSection({
   getAccessToken,
   player = "auto",
   demoVideoUrl,
+  feedbackUrl,
+  onTelemetry,
+  devRoleToggle = false,
   className,
 }: LearningSectionProps) {
   const inRouter = useInRouterContext();
   const scopesKey = apiScopes.join(" ");
+  const [devRole, setDevRole] = useState<DevRole>(initialDevRole);
 
-  const value = useMemo<LearningContextValue>(() => {
+  const base = useMemo<Omit<LearningContextValue, "telemetry">>(() => {
     const scopes = scopesKey ? scopesKey.split(" ") : [];
     const getToken = getAccessToken ?? (msalInstance ? createMsalTokenProvider(msalInstance, scopes) : undefined);
-    const api = createApiClient({ baseUrl: apiBaseUrl, getToken });
+    const api = createApiClient({
+      baseUrl: apiBaseUrl,
+      getToken,
+      devRoles: devRoleToggle ? () => (devRole === "reader" ? "none" : undefined) : undefined,
+    });
     const options: PlayerOptions = typeof player === "string" ? { mode: player } : player;
     const playerOptions: PlayerOptions = demoVideoUrl && !options.videoUrl ? { ...options, videoUrl: () => demoVideoUrl } : options;
     return {
@@ -80,14 +113,48 @@ export function LearningSection({
       root: inRouter ? normalizeBase(basePath) : "",
       player: playerOptions,
       taxonomy: cached<Taxonomy>(() => api.getTaxonomy()),
+      me: cached<Me>(() => api.me()),
+      feedbackUrl,
+      devRole: devRoleToggle
+        ? {
+            value: devRole,
+            set: (role) => {
+              try {
+                sessionStorage.setItem(DEV_ROLE_KEY, role);
+              } catch {
+                // storage unavailable; the switch still works for this page view
+              }
+              setDevRole(role);
+            },
+          }
+        : undefined,
     };
-  }, [apiBaseUrl, basePath, getAccessToken, msalInstance, scopesKey, player, demoVideoUrl, inRouter]);
+  }, [apiBaseUrl, basePath, getAccessToken, msalInstance, scopesKey, player, demoVideoUrl, inRouter, feedbackUrl, devRoleToggle, devRole]);
+  // separate memo: an inline onTelemetry from the host must not recreate the API client and caches
+  const value = useMemo<LearningContextValue>(() => ({ ...base, telemetry: safeTelemetry(onTelemetry) }), [base, onTelemetry]);
 
   let content: ReactNode = (
     <LearningContext.Provider value={value}>
+      <SectionNav />
       <Routes>
         <Route index element={<ListingPage />} />
         <Route path="minicodes/:id" element={<DetailPage />} />
+        <Route
+          path="admin"
+          element={
+            <AdminGuard>
+              <AdminListPage />
+            </AdminGuard>
+          }
+        />
+        <Route
+          path="admin/minicodes/:id"
+          element={
+            <AdminGuard>
+              <AdminEditPage />
+            </AdminGuard>
+          }
+        />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </LearningContext.Provider>

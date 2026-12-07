@@ -10,3 +10,4 @@ export { withStartTime } from "./player/streamUrl";
 export { VideoPlayer } from "./player/VideoPlayer";
 export { choosePlayer, type PlayerChoice } from "./player/choosePlayer";
 export type { PlayerComponent, PlayerMode, PlayerOptions, PlayerProps, Seek } from "./player/types";
+export type { TelemetryEvent, TelemetryHandler } from "./telemetry";

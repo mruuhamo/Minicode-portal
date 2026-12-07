@@ -49,4 +49,22 @@ describe("createApiClient", () => {
     expect(err).toMatchObject({ status: 401, message: "invalid or expired token" });
     expect(seen?.pathname).toBe("/api/minicodes/a%2Fb");
   });
+
+  it("PATCHes admin corrections as JSON with the dev roles header", async () => {
+    let method = "";
+    let body: unknown;
+    let roles: string | null = null;
+    server.use(
+      http.patch(`${API}/manage/minicodes/:id`, async ({ request }) => {
+        method = request.method;
+        body = await request.json();
+        roles = request.headers.get("x-dev-roles");
+        return HttpResponse.json({ id: "x" });
+      }),
+    );
+    await createApiClient({ baseUrl: API, devRoles: () => "none" }).patchAdmin("x", { title: null, level: 300 });
+    expect(method).toBe("PATCH");
+    expect(body).toEqual({ title: null, level: 300 });
+    expect(roles).toBe("none");
+  });
 });

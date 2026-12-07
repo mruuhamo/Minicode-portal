@@ -1,12 +1,22 @@
 import { Link } from "react-router";
 import type { MinicodeSummary, SearchItem } from "../api/types";
-import { useLinks } from "../context";
+import { useLearning, useLinks } from "../context";
 import { formatDate, formatDuration, type Labels } from "../format";
 import { Highlight } from "./Highlight";
 import { TagList } from "./TagList";
 
-export function MinicodeCard({ item, labels }: { item: MinicodeSummary | SearchItem; labels: Labels }) {
+export function MinicodeCard({
+  item,
+  labels,
+  rank = 0,
+}: {
+  item: MinicodeSummary | SearchItem;
+  labels: Labels;
+  /** 1-based position in the result list, for click telemetry. */
+  rank?: number;
+}) {
   const links = useLinks();
+  const { telemetry } = useLearning();
   const hits = "hits" in item ? item.hits : [];
   const meta = [item.presenter, formatDate(item.date), formatDuration(item.durationSeconds)].filter(Boolean);
 
@@ -27,6 +37,7 @@ export function MinicodeCard({ item, labels }: { item: MinicodeSummary | SearchI
                 <Link
                   className="mcl-hit"
                   to={links.detail(item.id, hit.start)}
+                  onClick={() => telemetry({ name: "hit_click", properties: { minicodeId: item.id, rank, start: hit.start } })}
                   aria-label={`Play from ${hit.startLabel}: ${stripTags(hit.highlights[0] ?? hit.text ?? "")}`}
                 >
                   <span className="mcl-hit__time">▶ {hit.startLabel}</span>

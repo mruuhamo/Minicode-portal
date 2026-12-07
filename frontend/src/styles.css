@@ -391,3 +391,209 @@
     padding: 1rem;
   }
 }
+
+/* section nav, pilot feedback, dev role switch (week 5) */
+.mcl-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--mcl-border);
+}
+.mcl-nav__links {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mcl-nav__links a {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--mcl-radius);
+  text-decoration: none;
+}
+.mcl-nav__links a.active {
+  background: var(--mcl-surface);
+  font-weight: 600;
+}
+.mcl-nav__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.mcl-devrole {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--mcl-muted);
+}
+.mcl-root a.mcl-feedback {
+  text-decoration: none;
+  color: var(--mcl-fg);
+}
+
+/* admin view */
+.mcl-admin__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1rem 0 0.5rem;
+}
+.mcl-segmented {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+.mcl-segmented .mcl-button[aria-pressed="true"] {
+  background: var(--mcl-accent);
+  border-color: var(--mcl-accent);
+  color: var(--mcl-accent-fg);
+}
+.mcl-tablewrap {
+  overflow-x: auto;
+}
+.mcl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+.mcl-table th,
+.mcl-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid var(--mcl-border);
+}
+.mcl-table thead th {
+  background: var(--mcl-surface);
+  font-weight: 600;
+}
+.mcl-table tbody th {
+  font-weight: 500;
+}
+.mcl-admin__raw {
+  font-size: 0.8rem;
+  color: var(--mcl-muted);
+  word-break: break-all;
+}
+.mcl-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mcl-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--mcl-surface);
+  border: 1px solid var(--mcl-border);
+}
+.mcl-badge--warn {
+  background: #fff4ce;
+  border-color: #e3c35a;
+}
+.mcl-badge--edited {
+  background: #e8f1fd;
+  border-color: #9cbfee;
+}
+.mcl-badge--ok {
+  background: #e7f6ec;
+  border-color: #8fcfa3;
+}
+.mcl-admin__facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  font-size: 0.9rem;
+}
+.mcl-admin__facts dt {
+  color: var(--mcl-muted);
+}
+.mcl-admin__facts dd {
+  margin: 0;
+  word-break: break-word;
+}
+.mcl-form {
+  max-width: 60rem;
+  margin: 1rem 0 2rem;
+}
+.mcl-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.mcl-field > label,
+.mcl-field > legend {
+  font-weight: 600;
+}
+.mcl-field input:not([type="checkbox"]),
+.mcl-field textarea,
+.mcl-field select {
+  font: inherit;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--mcl-border);
+  border-radius: var(--mcl-radius);
+  width: 100%;
+}
+.mcl-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.mcl-field__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  font-size: 0.82rem;
+  color: var(--mcl-muted);
+}
+.mcl-field__ai {
+  color: var(--mcl-fg);
+}
+fieldset.mcl-topics {
+  border: 1px solid var(--mcl-border);
+  border-radius: var(--mcl-radius);
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+.mcl-topics__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.25rem 1rem;
+}
+.mcl-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.4rem;
+  font-weight: 400;
+}
+.mcl-check input {
+  margin-top: 0.3rem;
+}
+.mcl-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mcl-audit {
+  margin: 0;
+  padding-left: 1rem;
+}
+.mcl-segmented .mcl-button[aria-pressed="true"] .mcl-facet__count {
+  background: transparent;
+  color: inherit;
+}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { useSearchParams } from "react-router";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { FilterPanel } from "../components/FilterPanel";
@@ -19,7 +20,7 @@ const SORT_LABELS: Record<SortOrder, string> = {
 };
 
 export function ListingPage() {
-  const { api } = useLearning();
+  const { api, telemetry } = useLearning();
   const labels = useLabels() ?? labelsFrom(undefined);
   const [params, setParams] = useSearchParams();
   const state = readListingState(params);
@@ -42,6 +43,19 @@ export function ListingPage() {
 
   const update = (next: Partial<ListingState>) => setParams(writeListingState({ ...state, ...next }));
   const data = result.data;
+
+  // one event per completed search (not per render); a no-results search also reports its query text
+  const reported = useRef("");
+  useEffect(() => {
+    if (!state.q || !data || reported.current === key) return;
+    reported.current = key;
+    const filterCount = [state.tags, state.presenter, state.contentType, state.level, state.language].reduce(
+      (n, list) => n + (list?.length ?? 0),
+      (state.from ? 1 : 0) + (state.to ? 1 : 0),
+    );
+    telemetry({ name: "search", properties: { queryLength: state.q.length, resultCount: data.count, filterCount } });
+    if (data.count === 0) telemetry({ name: "search_no_results", properties: { queryText: state.q, filterCount } });
+  }, [data, key, state, telemetry]);
 
   return (
     <div className="mcl-listing">
@@ -89,9 +103,9 @@ export function ListingPage() {
           )}
           {data && (
             <ul className="mcl-cardlist">
-              {data.items.map((item) => (
+              {data.items.map((item, i) => (
                 <li key={item.id}>
-                  <MinicodeCard item={item} labels={labels} />
+                  <MinicodeCard item={item} labels={labels} rank={(state.page - 1) * PAGE_SIZE + i + 1} />
                 </li>
               ))}
             </ul>

@@ -112,3 +112,96 @@ export interface SearchParams extends MinicodeFilters {
   top?: number;
   skip?: number;
 }
+
+// --- week 5: current user and admin endpoints (/api/me, /api/manage/*) ---------------------------
+
+export interface Me {
+  name: string;
+  roles: string[];
+  isAdmin: boolean;
+  adminRole: string;
+  /** True when the API runs with AUTH_MODE=dev (no Entra). */
+  isDev: boolean;
+}
+
+export interface AdminRow {
+  id: string;
+  title: string | null;
+  rawTitle: string | null;
+  presenter: string | null;
+  date: string | null;
+  topics: string[];
+  contentType: string | null;
+  level: number | null;
+  hidden: boolean;
+  overriddenFields: string[];
+  needsReview: boolean;
+  reviewReasons: string[];
+  enrichedAt: string | null;
+  model: string | null;
+}
+
+export interface AdminListParams {
+  needsReview?: boolean;
+  hidden?: boolean;
+  q?: string;
+  top?: number;
+  skip?: number;
+}
+
+export interface AdminPage {
+  count: number;
+  counts: { total: number; needsReview: number; hidden: number };
+  items: AdminRow[];
+}
+
+export interface AuditEntry {
+  id: string;
+  recordingId: string;
+  at: string;
+  user: string;
+  changes: Record<string, { from: unknown; to: unknown }>;
+}
+
+export interface EnrichmentMeta {
+  model?: string;
+  provider?: string;
+  enrichedAt?: string;
+  needsReview?: boolean;
+  [key: string]: unknown;
+}
+
+/** Fields an admin may override; `null` in a patch removes the override (the field reverts to the LLM value). */
+export interface AdminPatch {
+  title?: string | null;
+  summary?: string | null;
+  presenter?: string | null;
+  date?: string | null;
+  topics?: string[] | null;
+  contentType?: string | null;
+  level?: number | null;
+  keywords?: string[] | null;
+  hidden?: boolean | null;
+}
+
+export interface AdminDetail extends MinicodeDetail {
+  rawTitle: string | null;
+  organizer: string | null;
+  hidden: boolean;
+  overrides: AdminPatch;
+  overriddenFields: string[];
+  /** Raw LLM output (snake_case keys, e.g. `content_type`); null before enrichment. */
+  llm: Record<string, unknown> | null;
+  enrichment: EnrichmentMeta | null;
+  enrichmentError: string | null;
+  audit: AuditEntry[];
+}
+
+export interface EnrichResult {
+  enrichment: Record<string, unknown>;
+  index: Record<string, unknown>;
+}
+
+export interface ReindexResult {
+  index: Record<string, unknown>;
+}

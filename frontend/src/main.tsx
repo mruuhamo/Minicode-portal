@@ -53,6 +53,9 @@ authProps().then(
               basePath={env.BASE_URL}
               player={(env.VITE_PLAYER as PlayerMode | undefined) || "auto"}
               demoVideoUrl={env.VITE_DEMO_VIDEO_URL || undefined}
+              feedbackUrl={env.VITE_FEEDBACK_URL || undefined}
+              devRoleToggle={(env.VITE_AUTH_MODE ?? "dev") === "dev"}
+              onTelemetry={env.DEV ? (e) => console.debug("[telemetry]", e.name, e.properties) : undefined}
             />
           </main>
         </div>

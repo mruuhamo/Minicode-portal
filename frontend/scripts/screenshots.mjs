@@ -1,4 +1,5 @@
-// Captures docs/screenshots/{listing,search,detail}.png from a running dev server (see docs/week4-frontend.md).
+// Captures docs/screenshots/{listing,search,detail,admin-list,admin-edit}.png from a running dev server
+// (see docs/week4-frontend.md and docs/week5-process-pilot.md). The admin shot saves one title correction.
 //   npx playwright install chromium   (once)
 //   npm run screenshots               (APP_URL=http://localhost:5173 SEARCH_QUERY=bicep)
 import { mkdir } from "node:fs/promises";
@@ -42,6 +43,21 @@ try {
   await page.waitForTimeout(300);
   await shot("detail");
   console.log(`detail URL: ${page.url()}`);
+
+  // admin view (week 5): the local API runs with AUTH_MODE=dev, whose default dev user has Learning.Admin
+  await page.goto(`${appUrl}/admin?view=all`);
+  await page.locator(".mcl-table tbody tr").first().waitFor();
+  await shot("admin-list");
+
+  await page.locator(".mcl-table tbody tr th a").first().click();
+  const title = page.getByRole("textbox", { name: "Title" });
+  await title.waitFor();
+  // make one correction so the edited badge and change history show up
+  await title.fill(`${await title.inputValue()} (corrected)`);
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await page.getByText(/^Saved:/).waitFor();
+  await page.getByRole("button", { name: /Revert title to AI value/ }).waitFor();
+  await shot("admin-edit");
 } finally {
   await browser.close();
 }

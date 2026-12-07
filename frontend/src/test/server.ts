@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { detail, listPage, searchPage, taxonomy } from "./fixtures";
+import { detail, listPage, reader, searchPage, taxonomy } from "./fixtures";
 
 export const API = "http://api.test/api";
 
@@ -8,6 +8,10 @@ export const API = "http://api.test/api";
 export const requests: Request[] = [];
 
 export const handlers = [
+  http.get(`${API}/me`, ({ request }) => {
+    requests.push(request);
+    return HttpResponse.json(reader);
+  }),
   http.get(`${API}/taxonomy`, ({ request }) => {
     requests.push(request);
     return HttpResponse.json(taxonomy);

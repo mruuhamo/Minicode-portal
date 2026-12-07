@@ -11,7 +11,7 @@ import { VideoPlayer } from "../player/VideoPlayer";
 
 export function DetailPage() {
   const { id = "" } = useParams();
-  const { api, player } = useLearning();
+  const { api, player, telemetry } = useLearning();
   const links = useLinks();
   const labels = useLabels() ?? labelsFrom(undefined);
   const [params, setParams] = useSearchParams();
@@ -31,6 +31,13 @@ export function DetailPage() {
   useEffect(() => {
     if (data) headingRef.current?.focus(); // move focus for screen readers after client-side navigation
   }, [data]);
+
+  const opened = useRef("");
+  useEffect(() => {
+    if (!data || opened.current === data.id) return;
+    opened.current = data.id;
+    telemetry({ name: "minicode_open", properties: { minicodeId: data.id, start: seek.seconds } });
+  }, [data, seek.seconds, telemetry]);
 
   const playFrom = (seconds: number) => {
     setSeek((s) => ({ seconds, nonce: s.nonce + 1 }));
