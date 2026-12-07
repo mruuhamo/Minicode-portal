@@ -12,6 +12,7 @@ See [docs/architecture.md](docs/architecture.md) for the diagram and component m
 | 2 | Ingestion & transcripts: Graph backfill + delta, Speech batch transcription, VTT parsing, chunking | ✅ code done against mocks - see [docs/week2-ingestion.md](docs/week2-ingestion.md) |
 | 3 | Enrichment & search: LLM enrichment, model comparison, embeddings, AI Search index, Search API (Entra) | ✅ code done against mocks - see [docs/week3-enrichment-search.md](docs/week3-enrichment-search.md) |
 | 4 | Learning section: React listing/search/filters, detail page with video + jump-to-timestamp, MSAL, embeddable library | ✅ MVP demo against mocks - see [docs/week4-frontend.md](docs/week4-frontend.md) |
+| 5 | Process & pilot: admin view, Graph change notifications → queue → delta sync, publishing process, pilot kit | ✅ code done against mocks - see [docs/week5-process-pilot.md](docs/week5-process-pilot.md) |
 
 No real Azure / SharePoint access yet. The real Graph and Speech clients are implemented, but they run against an in-process **mock cloud** built from sample data (`MINICODE_SOURCE=mock`). Switching to the real services is configuration only.
 
@@ -23,7 +24,7 @@ backend/            Python Azure Functions app + minicode package
     naming.py         title normalizer (naming convention)
     taxonomy.py       taxonomy loader + keyword tagger
     inventory/        inventory pipeline, RecordingSource adapters (mock, Graph)
-    ingestion/        Graph + Speech clients, VTT parser, chunker, pipeline, state, mock cloud, CLI
+    ingestion/        Graph + Speech clients, VTT parser, chunker, pipeline, state, mock cloud, change notifications, CLI
     samples/          sample recordings/transcripts for the mock cloud
     enrichment/       LLM adapters (Azure OpenAI, Claude/Foundry, mock), schema validation, embeddings, catalogue repo, CLI
     search/           index schema, Azure AI Search + local hybrid backend, indexer
@@ -31,14 +32,15 @@ backend/            Python Azure Functions app + minicode package
     evaluation/       Claude vs Azure OpenAI comparison harness (LLM-as-judge + deterministic checks)
     storage.py        blob storage abstraction (local filesystem, Azure Blob)
   tests/            pytest
-  function_app.py   Functions entry point (/api/minicodes, /api/search, /api/manage/*, hourly ingest+enrich timer)
+  function_app.py   Functions entry point (/api/minicodes, /api/search, /api/me, /api/manage/*, hourly ingest+enrich timer,
+                    Graph webhook -> queue -> delta sync worker, subscription renewal timer)
 data/
   recordings/titles.txt   existing minicode titles (227, raw export)
   taxonomy/taxonomy.yaml  tag taxonomy (source of truth)
 docs/               inventory report, taxonomy, naming convention, architecture, environments, checklist
 infra/              Bicep: main.bicep (subscription scope), modules/, env/{dev,prod}.bicepparam
 frontend/           Vite + React + TS Learning section: standalone app + embeddable library (week 4)
-  src/                LearningSection, pages, components, typed API client, MSAL auth, video players
+  src/                LearningSection, pages, components, admin view, typed API client, MSAL auth, video players, telemetry hook
   public/demo/        demo video for the local mock-data player
 .github/workflows/  ci.yml, infra.yml, deploy.yml
 ```
@@ -54,6 +56,7 @@ cd backend
 ..\.venv\Scripts\python -m minicode.inventory # regenerate docs/inventory-report.md + docs/inventory.csv
 ..\.venv\Scripts\python -m minicode.ingestion backfill --wait  # ingest mock recordings -> ..\out\blob
 ..\.venv\Scripts\python -m minicode.ingestion status
+..\.venv\Scripts\python -m minicode.ingestion notify-demo     # change notification -> queue -> delta sync of a new recording
 ..\.venv\Scripts\python -m minicode.enrichment run          # enrich + index (mock LLM, local search)
 $env:AUTH_MODE='dev'; ..\.venv\Scripts\python -m minicode.api serve  # Search API on :7071, dev auth bypass
 ..\.venv\Scripts\python -m minicode.evaluation              # model comparison -> docs/model-comparison.md
@@ -95,3 +98,9 @@ az deployment sub what-if -l swedencentral -f infra\main.bicep -p infra\env\dev.
 ## Week 4 deliverables
 
 - [Learning section](docs/week4-frontend.md): local full-stack demo, screenshots, portal integration contract, video player / Stream embed, accessibility, open questions
+
+## Week 5 deliverables
+
+- [Process & pilot](docs/week5-process-pilot.md): admin view, automatic ingestion (change notifications), feedback button and telemetry hook, open questions
+- [How to publish a minicode](docs/minicode-process.md), for presenters and organizers
+- Pilot kit: [plan](docs/pilot-plan.md), [feedback form](docs/pilot-feedback-form.md), [feedback log](docs/pilot-feedback-log.md)

@@ -52,13 +52,15 @@ flowchart LR
 | Entra ID app regs (backend API, SPA), Graph `Sites.Selected` | manual - see [environments.md](environments.md) | 1-2 |
 | Key Vault, App Insights, Log Analytics, budget | `keyvault`, `monitoring`, `budget` | 1 |
 | Function App (Flex Consumption, managed identity) | `functionapp`, `rbac` | 1 (health only) |
-| Graph ingestion: backfill + change notifications/delta | - | 2 |
+| Graph ingestion: backfill + delta | - | 2 |
+| Change notifications → Storage queue → delta sync, subscription renewal | `storage` (queue `minicode-changes`), `functionapp` | 5 |
 | Blob Storage for transcripts/artifacts | `storage` | 1 (infra), 2 (code) |
 | Azure AI Speech for recordings without transcript | `ai` | 2-3 |
 | Transcript parse/chunk, LLM enrichment, embeddings | `ai` | 3 |
 | Cosmos DB curated metadata, AI Search index | `cosmos`, `search` | 3 |
 | Search API + admin endpoints (Entra JWT validation in code) | `functionapp` | 3 |
 | React Learning section (MSAL): standalone app + embeddable library, `frontend/` - see [week4-frontend.md](week4-frontend.md) | - (hosted by the portal; API CORS via `corsAllowedOrigins`) | 4 |
+| Admin view (Learning.Admin), feedback button, usage telemetry hook - see [week5-process-pilot.md](week5-process-pilot.md) | - | 5 |
 
 ## Key decisions (week 1)
 

@@ -73,6 +73,7 @@ CI (`.github/workflows/ci.yml`, job `frontend`) runs lint, typecheck, test and b
 | `VITE_API_BASE_URL` | `/api` | Search API base URL, e.g. `https://func-minicode-dev-xxxx.azurewebsites.net/api`. |
 | `VITE_PLAYER` | `auto` | `auto`, `stream` or `html5` (see [Video player](#video-player)). |
 | `VITE_DEMO_VIDEO_URL` | - | HTML5 video used for every item (local demo only). |
+| `VITE_FEEDBACK_URL` | - | URL for the **Give feedback** link (week 5 pilot). |
 
 ## Portal integration contract
 
@@ -122,6 +123,11 @@ If the portal uses different major versions, tell us. Option B avoids the versio
 | `player` | `"auto" \| "stream" \| "html5" \| PlayerOptions` | `auto` | `PlayerOptions.component` lets the portal plug in its own media component (see below). |
 | `demoVideoUrl` | `string` | - | Demo only. |
 | `className` | `string` | - | Added to the root `div.mcl-root`. |
+| `feedbackUrl` | `string` | - | Shows a **Give feedback** link (new tab), e.g. the pilot Microsoft Forms URL. Hidden when unset. |
+| `onTelemetry` | `(event: TelemetryEvent) => void` | - | Privacy-conscious usage events (search, no results, hit click, open, feedback click) for App Insights `trackEvent`. See [week 5](week5-process-pilot.md#usage-telemetry). |
+| `devRoleToggle` | `boolean` | `false` | Local dev only (backend `AUTH_MODE=dev`): shows an Admin/Reader role switch. Never enable it in production. |
+
+The admin view (for users with the `Learning.Admin` app role) is part of the same component, at `basePath + "/admin"`.
 
 **Behaviour the portal can rely on**
 
