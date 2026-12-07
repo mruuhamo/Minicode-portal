@@ -63,6 +63,12 @@ param minicodeSiteId string = ''
 @description('Folder of the channel recordings inside the site\'s default document library ("<Channel>/Recordings").')
 param minicodeFolderPath string = 'General/Recordings'
 
+@description('Graph change notifications for new recordings (week 5). Needs Key Vault secrets graph-notification-url (webhook URL incl. ?code=<function key>) and graph-client-state (random >= 16 chars) before enabling.')
+param notificationsEnabled bool = false
+
+@description('NCRONTAB schedule of the Graph subscription create/renew timer.')
+param subscriptionSchedule string = '0 15 */12 * * *'
+
 @description('NCRONTAB schedule of the incremental ingestion timer (Graph delta + polling Speech jobs).')
 param ingestionSchedule string = '0 0 * * * *'
 
@@ -181,6 +187,12 @@ module functionApp 'modules/functionapp.bicep' = {
       BACKFILL_SCHEDULE: ingestionSchedule
       BACKFILL_LOOKBACK_DAYS: '365'
       INGESTION_ENABLED: 'true'
+      NOTIFICATIONS_ENABLED: string(notificationsEnabled)
+      NOTIFICATION_QUEUE: storage.outputs.notificationQueueName
+      SUBSCRIPTION_SCHEDULE: subscriptionSchedule
+      // Secrets stay in Key Vault (the webhook URL embeds the function key); resolved via the app's managed identity.
+      GRAPH_NOTIFICATION_URL: '@Microsoft.KeyVault(VaultName=${keyVault.outputs.name};SecretName=graph-notification-url)'
+      GRAPH_CLIENT_STATE: '@Microsoft.KeyVault(VaultName=${keyVault.outputs.name};SecretName=graph-client-state)'
       KEY_VAULT_URI: keyVault.outputs.uri
       STORAGE_BLOB_ENDPOINT: storage.outputs.blobEndpoint
       COSMOS_ENDPOINT: cosmos.outputs.endpoint
