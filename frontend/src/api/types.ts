@@ -1,6 +1,13 @@
 // Types mirroring the week 3 Search API (backend/minicode/api/routes.py, backend/minicode/search/service.py).
 
-export interface MinicodeSummary {
+/** Teams recording auto-expiry (SharePoint `_ExpirationDate`); status is set within EXPIRY_WARNING_DAYS. */
+export interface Expiry {
+  expiresAt?: string | null;
+  expiryStatus?: "expiring" | "expired" | null;
+  expiresInDays?: number | null;
+}
+
+export interface MinicodeSummary extends Expiry {
   id: string;
   title: string;
   summary: string | null;
@@ -124,7 +131,7 @@ export interface Me {
   isDev: boolean;
 }
 
-export interface AdminRow {
+export interface AdminRow extends Expiry {
   id: string;
   title: string | null;
   rawTitle: string | null;
@@ -144,6 +151,8 @@ export interface AdminRow {
 export interface AdminListParams {
   needsReview?: boolean;
   hidden?: boolean;
+  /** Only recordings that expire within the warning window (soonest first). */
+  expiring?: boolean;
   q?: string;
   top?: number;
   skip?: number;
@@ -151,7 +160,7 @@ export interface AdminListParams {
 
 export interface AdminPage {
   count: number;
-  counts: { total: number; needsReview: number; hidden: number };
+  counts: { total: number; needsReview: number; hidden: number; expiring?: number; expiryWarningDays?: number };
   items: AdminRow[];
 }
 

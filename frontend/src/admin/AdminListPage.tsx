@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ErrorMessage } from "../components/ErrorMessage";
+import { ExpiryBadge } from "../components/ExpiryBadge";
 import { Pagination } from "../components/Pagination";
 import { useLearning, useLinks } from "../context";
 import { formatDate, labelsFrom } from "../format";
@@ -9,15 +10,16 @@ import { useLabels } from "../hooks/useLabels";
 
 const ADMIN_PAGE_SIZE = 25;
 
-type View = "review" | "all" | "hidden";
+type View = "review" | "all" | "expiring" | "hidden";
 const VIEWS: { id: View; label: string }[] = [
   { id: "review", label: "Needs review" },
   { id: "all", label: "All" },
+  { id: "expiring", label: "Expiring soon" },
   { id: "hidden", label: "Hidden" },
 ];
 
 function readView(value: string | null): View {
-  return value === "all" || value === "hidden" ? value : "review";
+  return value === "all" || value === "hidden" || value === "expiring" ? value : "review";
 }
 
 /** Admin catalogue: needs-review queue (default), all minicodes or hidden ones; state lives in the URL. */
@@ -37,6 +39,7 @@ export function AdminListPage() {
       {
         needsReview: view === "review" ? true : undefined,
         hidden: view === "hidden" ? true : undefined,
+        expiring: view === "expiring" ? true : undefined,
         q: q || undefined,
         top: ADMIN_PAGE_SIZE,
         skip: (page - 1) * ADMIN_PAGE_SIZE,
@@ -62,7 +65,9 @@ export function AdminListPage() {
   };
 
   const countFor = (v: View) =>
-    data ? (v === "review" ? data.counts.needsReview : v === "hidden" ? data.counts.hidden : data.counts.total) : undefined;
+    data
+      ? { review: data.counts.needsReview, hidden: data.counts.hidden, expiring: data.counts.expiring, all: data.counts.total }[v]
+      : undefined;
 
   return (
     <div className="mcl-admin">
@@ -111,7 +116,11 @@ export function AdminListPage() {
       </h2>
       {error && <ErrorMessage error={error} />}
       {data && data.items.length === 0 && (
-        <p className="mcl-empty">{view === "review" ? "Nothing needs review right now." : "No minicodes match."}</p>
+        <p className="mcl-empty">{view === "review"
+            ? "Nothing needs review right now."
+            : view === "expiring"
+              ? `No recordings expire within ${data.counts.expiryWarningDays ?? 30} days.`
+              : "No minicodes match."}</p>
       )}
       {data && data.items.length > 0 && (
         <div className="mcl-tablewrap">
@@ -134,7 +143,9 @@ export function AdminListPage() {
                     {row.rawTitle && row.rawTitle !== row.title && <div className="mcl-admin__raw">{row.rawTitle}</div>}
                   </th>
                   <td>{row.presenter ?? "-"}</td>
-                  <td>{formatDate(row.date) ?? "-"}</td>
+                  <td>
+                    {formatDate(row.date) ?? "-"} <ExpiryBadge item={row} />
+                  </td>
                   <td>{row.topics.map((t) => labels.topic(t)).join(", ") || "-"}</td>
                   <td>
                     <ul className="mcl-badges">

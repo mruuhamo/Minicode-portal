@@ -53,6 +53,31 @@ describe("admin view", () => {
     await waitFor(() => expect(new URL(listCall().url).searchParams.has("needsReview")).toBe(false));
   });
 
+  it("has an expiring-soon view that asks the API for recordings close to Teams auto-expiry", async () => {
+    const seen = asAdmin();
+    server.use(
+      http.get(`${API}/manage/minicodes`, ({ request }) => {
+        seen.push(request);
+        const expiring = new URL(request.url).searchParams.get("expiring") === "true";
+        return HttpResponse.json({
+          ...adminPage,
+          counts: { ...adminPage.counts, expiring: 1, expiryWarningDays: 30 },
+          items: expiring ? [{ ...adminPage.items[0], expiresAt: "2026-11-29T00:00:00Z", expiryStatus: "expiring", expiresInDays: 12 }] : adminPage.items,
+        });
+      }),
+    );
+    const user = userEvent.setup();
+    renderSection("/learning/admin");
+
+    const button = await screen.findByRole("button", { name: /^Expiring soon/ });
+    await waitFor(() => expect(button).toHaveTextContent("Expiring soon (1)"));
+    await user.click(button);
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/learning/admin?view=expiring"));
+    expect(await screen.findByText("Expires in 12 days")).toBeInTheDocument();
+    const last = seen.filter((r) => new URL(r.url).pathname.endsWith("/manage/minicodes")).at(-1)!;
+    expect(new URL(last.url).searchParams.get("expiring")).toBe("true");
+    expect(new URL(last.url).searchParams.has("needsReview")).toBe(false);
+  });
   it("saves only changed fields, constrained to the taxonomy, and shows AI values and history", async () => {
     asAdmin();
     const patches: AdminPatch[] = [];

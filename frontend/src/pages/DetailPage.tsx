@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router";
 import { ErrorMessage } from "../components/ErrorMessage";
+import { ExpiryBadge } from "../components/ExpiryBadge";
 import { TagList } from "../components/TagList";
 import { useLearning, useLinks } from "../context";
 import { formatDate, formatDuration, formatTimestamp, labelsFrom } from "../format";
@@ -66,7 +67,8 @@ export function DetailPage() {
             {data.title}
           </h1>
           <p className="mcl-card__meta">
-            {[data.presenter, formatDate(data.date), formatDuration(data.durationSeconds)].filter(Boolean).join(" · ")}
+            {[data.presenter, formatDate(data.date), formatDuration(data.durationSeconds)].filter(Boolean).join(" · ")}{" "}
+            <ExpiryBadge item={data} />
           </p>
           <div className="mcl-detail__layout">
             <div className="mcl-detail__main">

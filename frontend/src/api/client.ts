@@ -134,7 +134,7 @@ export function createApiClient({ baseUrl, getToken, devRoles, fetch: fetchImpl 
     getTaxonomy: (signal) => get("/taxonomy", {}, signal),
     me: (signal) => get("/me", {}, signal),
     listAdmin: (p = {}, signal) =>
-      get("/manage/minicodes", { needsReview: p.needsReview, hidden: p.hidden, q: p.q, top: p.top, skip: p.skip }, signal),
+      get("/manage/minicodes", { needsReview: p.needsReview, hidden: p.hidden, expiring: p.expiring, q: p.q, top: p.top, skip: p.skip }, signal),
     getAdmin: (id, signal) => get(`/manage/minicodes/${enc(id)}`, {}, signal),
     patchAdmin: (id, patch, signal) => request(`/manage/minicodes/${enc(id)}`, { method: "PATCH", body: patch, signal }),
     enrich: (options = {}, signal) => request("/manage/enrich", { method: "POST", body: options, signal }),

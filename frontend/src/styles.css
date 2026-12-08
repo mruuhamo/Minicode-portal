@@ -511,6 +511,10 @@
   background: #e7f6ec;
   border-color: #8fcfa3;
 }
+.mcl-badge--danger {
+  background: #fde7e9;
+  border-color: #e8a2a8;
+}
 .mcl-admin__facts {
   display: grid;
   grid-template-columns: max-content 1fr;

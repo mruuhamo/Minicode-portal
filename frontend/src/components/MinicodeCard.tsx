@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import type { MinicodeSummary, SearchItem } from "../api/types";
 import { useLearning, useLinks } from "../context";
 import { formatDate, formatDuration, type Labels } from "../format";
+import { ExpiryBadge } from "./ExpiryBadge";
 import { Highlight } from "./Highlight";
 import { TagList } from "./TagList";
 
@@ -25,7 +26,11 @@ export function MinicodeCard({
       <h3 id={`mcl-card-${item.id}`} className="mcl-card__title">
         <Link to={links.detail(item.id)}>{item.title}</Link>
       </h3>
-      {meta.length > 0 && <p className="mcl-card__meta">{meta.join(" · ")}</p>}
+      {(meta.length > 0 || item.expiryStatus) && (
+        <p className="mcl-card__meta">
+          {meta.join(" · ")} <ExpiryBadge item={item} />
+        </p>
+      )}
       {item.summary && <p className="mcl-card__summary">{item.summary}</p>}
       <TagList item={item} labels={labels} />
       {hits.length > 0 && (
