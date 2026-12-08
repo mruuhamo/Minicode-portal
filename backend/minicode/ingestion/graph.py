@@ -13,6 +13,7 @@ permission + a `read` grant on this one site. Nothing here needs delegated permi
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
@@ -26,12 +27,18 @@ from minicode.ingestion.http import AzureIdentityTokenProvider, HttpError, RestC
 from minicode.inventory.models import Recording, RecordingStatus
 
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
+log = logging.getLogger(__name__)
 GRAPH_SCOPE = "https://graph.microsoft.com/.default"
 VIDEO_EXTENSIONS = {".mp4", ".m4v", ".mov", ".webm", ".mkv"}
 TRANSCRIPT_EXTENSIONS = (".vtt",)
 # sharepointIds is only returned when selected; it carries listItemUniqueId for the Stream embed URL.
 ITEM_SELECT = ("id,name,webUrl,createdDateTime,lastModifiedDateTime,createdBy,video,file,folder,size,eTag,cTag,"
                "parentReference,deleted,sharepointIds")
+# Teams stamps recordings with an expiry date (default 120 days, from the Teams meeting policy). The date lives in the
+# hidden document library column `_ExpirationDate`, read here through the listItem fields. UNVERIFIED against the
+# tenant: Graph may return the column as `OData__ExpirationDate`, so both names are accepted (see docs/week2-ingestion.md).
+EXPIRY_EXPAND = "listItem($expand=fields($select=_ExpirationDate))"
+EXPIRY_FIELDS = ("_ExpirationDate", "OData__ExpirationDate")
 
 
 class GraphClient(RestClient):
@@ -72,6 +79,22 @@ def _parse_dt(value: str | None) -> datetime | None:
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
+def _expiry(item: dict[str, Any]) -> datetime | None:
+    """Recording expiry from the expanded listItem fields (or a `media.expirationDateTime` facet, if Graph exposes one)."""
+    fields = ((item.get("listItem") or {}).get("fields")) or {}
+    for name in EXPIRY_FIELDS:
+        if fields.get(name):
+            try:
+                return _parse_dt(fields[name])
+            except ValueError:
+                log.warning("unparseable %s %r on %s", name, fields[name], item.get("id"))
+    value = (item.get("media") or {}).get("expirationDateTime")
+    try:
+        return _parse_dt(value)
+    except ValueError:
+        return None
+
+
 def _is_video(item: dict[str, Any]) -> bool:
     if "file" not in item:
         return False
@@ -110,12 +133,14 @@ class GraphRecordingSource:
         folder_path: str = "Recordings",
         client: GraphClient | None = None,
         since: datetime | None = None,
+        expiry_lookup: bool = True,
     ) -> None:
         self.site_id = site_id
         self._drive_id = drive_id
         self.folder_path = folder_path.strip("/")
         self._client = client
         self.since = since
+        self.expiry_lookup = expiry_lookup
 
     @property
     def client(self) -> GraphClient:
@@ -139,7 +164,17 @@ class GraphRecordingSource:
         yield from self._walk(root, self.folder_path, since)
 
     def _walk(self, children_url: str, folder: str, since: datetime | None) -> Iterator[Recording]:
-        items = list(self.client.iter_collection(children_url, params={"$top": 200, "$select": ITEM_SELECT}))
+        params: dict[str, Any] = {"$top": 200, "$select": ITEM_SELECT}
+        if self.expiry_lookup:
+            params["$expand"] = EXPIRY_EXPAND
+        try:
+            items = list(self.client.iter_collection(children_url, params=params))
+        except HttpError as e:
+            if not (self.expiry_lookup and e.status_code == 400):
+                raise
+            self._disable_expiry(e)
+            params.pop("$expand")
+            items = list(self.client.iter_collection(children_url, params=params))
         transcripts = {PurePosixPath(i["name"]).stem.lower() for i in items if _is_transcript(i)}
         for item in items:
             if "folder" in item:
@@ -149,6 +184,24 @@ class GraphRecordingSource:
                 rec = self._to_recording(item, folder, PurePosixPath(item["name"]).stem.lower() in transcripts)
                 if since is None or (rec.recorded_at is not None and rec.recorded_at >= since):
                     yield rec
+
+    def _disable_expiry(self, e: Exception) -> None:
+        log.warning("Graph rejected the _ExpirationDate expand (%s); continuing without recording expiry", e)
+        self.expiry_lookup = False
+
+    def _fetch_expiry(self, item: dict[str, Any]) -> dict[str, Any]:
+        """Delta queries don't support $expand: read the expiry of a changed video with one extra GET."""
+        if not self.expiry_lookup or "listItem" in item:
+            return item
+        try:
+            extra = self.client.get_json(f"/drives/{self.drive_id}/items/{item['id']}",
+                                         params={"$select": "id", "$expand": EXPIRY_EXPAND})
+        except HttpError as e:
+            if e.status_code != 400:
+                raise
+            self._disable_expiry(e)
+            return item
+        return {**item, "listItem": extra.get("listItem") or {}}
 
     def _to_recording(self, item: dict[str, Any], folder: str, has_transcript: bool | None) -> Recording:
         user = (item.get("createdBy") or {}).get("user") or {}
@@ -171,6 +224,7 @@ class GraphRecordingSource:
             folder_path=folder,
             file_name=item["name"],
             list_item_unique_id=(item.get("sharepointIds") or {}).get("listItemUniqueId"),
+            expires_at=_expiry(item),
         )
 
     # --- content ------------------------------------------------------------------------------
@@ -225,7 +279,7 @@ class GraphRecordingSource:
             if not (folder.lower() == prefix or folder.lower().startswith(prefix + "/")):
                 continue
             if _is_video(item):
-                changes[item["id"]] = Change(self._to_recording(item, folder, None))
+                changes[item["id"]] = Change(self._to_recording(self._fetch_expiry(item), folder, None))
             elif _is_transcript(item):
                 transcript_stems.add((folder, PurePosixPath(item["name"]).stem))
         for folder, stem in transcript_stems:
@@ -237,4 +291,4 @@ class GraphRecordingSource:
         url = f"/drives/{self.drive_id}/root:/{_quote_path(folder)}:/children"
         for item in self.client.iter_collection(url, params={"$top": 200}):
             if _is_video(item) and PurePosixPath(item["name"]).stem.lower() == stem.lower():
-                yield self._to_recording(item, folder, True)
+                yield self._to_recording(self._fetch_expiry(item), folder, True)

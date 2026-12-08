@@ -5,7 +5,7 @@ GET   /api/minicodes/{id}            detail + chapters (timestamps)
 GET   /api/search                    ?q=&tags=&presenter=&from=&to=... facets + grouped chunk hits with timestamps
 GET   /api/taxonomy                  tag ids + labels for the filter UI
 GET   /api/me                        signed-in user, roles and isAdmin (drives the admin view in the SPA)
-GET   /api/manage/minicodes           admin list ?needsReview=true|false&hidden=&q=&top=&skip= (incl. hidden/unenriched)
+GET   /api/manage/minicodes           admin list ?needsReview=true|false&hidden=&expiring=&q=&top=&skip= (incl. hidden/unenriched)
 GET   /api/manage/minicodes/{id}      admin view (LLM output, overrides, audit)
 PATCH /api/manage/minicodes/{id}      title/tag/summary corrections (override LLM values; null reverts)
 POST  /api/manage/enrich              {"force": bool, "ids": [...]} enrich + index
@@ -138,7 +138,7 @@ def paging(req: ApiRequest, default_top: int) -> tuple[int, int]:
 Handler = Callable[[ApiRequest, Principal, dict[str, str]], ApiResponse]
 
 
-def admin_row(doc: dict[str, Any]) -> dict[str, Any]:
+def admin_row(doc: dict[str, Any], expiry: dict[str, Any] | None = None) -> dict[str, Any]:
     """Compact catalogue row for the admin list, including docs that are hidden or not enriched yet."""
     enrichment = doc.get("enrichment") or {}
     reasons = []
@@ -163,6 +163,7 @@ def admin_row(doc: dict[str, Any]) -> dict[str, Any]:
         "reviewReasons": reasons,
         "enrichedAt": enrichment.get("enrichedAt"),
         "model": enrichment.get("model"),
+        **(expiry or {"expiresAt": doc.get("expiresAt"), "expiryStatus": None, "expiresInDays": None}),
     }
 
 
@@ -278,18 +279,29 @@ class Api:
         hidden = (req.one("hidden") or "").lower()
         if hidden not in ("", "true", "false"):
             raise BadRequest("hidden must be true or false")
+        expiring = (req.one("expiring") or "").lower()
+        if expiring not in ("", "true", "false"):
+            raise BadRequest("expiring must be true or false")
         q = (req.one("q", "") or "").casefold()
-        rows = [admin_row(d) for d in self.c.repository.list() if d.get("status") != "deleted"]
+        svc = self.c.search_service
+        rows = [admin_row(d, svc.expiry(d.get("expiresAt"))) for d in self.c.repository.list() if d.get("status") != "deleted"]
         counts = {"total": len(rows), "needsReview": sum(r["needsReview"] for r in rows),
-                  "hidden": sum(r["hidden"] for r in rows)}
+                  "hidden": sum(r["hidden"] for r in rows), "expiring": sum(bool(r["expiryStatus"]) for r in rows),
+                  "expiryWarningDays": svc.expiry_warning_days}
         if needs_review:
             rows = [r for r in rows if r["needsReview"] == (needs_review == "true")]
         if hidden:
             rows = [r for r in rows if r["hidden"] == (hidden == "true")]
+        if expiring:
+            rows = [r for r in rows if bool(r["expiryStatus"]) == (expiring == "true")]
         if q:
             rows = [r for r in rows if q in " ".join(str(r.get(k) or "") for k in ("title", "rawTitle", "presenter")).casefold()]
-        rows.sort(key=lambda r: (r.get("date") or "", r["id"]), reverse=True)
+        if expiring == "true":
+            rows.sort(key=lambda r: (r["expiresAt"] or "", r["id"]))  # soonest first
+        else:
+            rows.sort(key=lambda r: (r.get("date") or "", r["id"]), reverse=True)
         return ApiResponse(200, {"count": len(rows), "counts": counts, "items": rows[skip:skip + top]})
+
     def admin_get(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
         view = self.c.search_service.get_minicode(args["id"], admin=True)
         if view is None:

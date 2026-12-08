@@ -29,18 +29,25 @@ def search_key(value: str) -> str:
     return KEY_RE.sub("_", value)
 
 
+def edm(value: str | None) -> str | None:
+    """ISO datetime -> Edm.DateTimeOffset string in UTC ('...Z')."""
+    if not value:
+        return None
+    dt = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    dt = dt if dt.tzinfo else dt.replace(tzinfo=UTC)
+    return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def to_edm_datetime(doc: dict[str, Any]) -> str | None:
     d = doc.get("date")
     recorded = doc.get("recordedAt")
     if recorded and (not d or str(recorded)[:10] == d):
-        dt = datetime.fromisoformat(str(recorded).replace("Z", "+00:00"))
-        dt = dt if dt.tzinfo else dt.replace(tzinfo=UTC)
-        return dt.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return edm(recorded)
     return f"{d}T00:00:00Z" if d else None
 
 
 def parent_fields(doc: dict[str, Any]) -> dict[str, Any]:
-    edm = to_edm_datetime(doc)
+    date = to_edm_datetime(doc)
     return {
         "title": doc.get("title"),
         "summary": doc.get("summary"),
@@ -49,12 +56,13 @@ def parent_fields(doc: dict[str, Any]) -> dict[str, Any]:
         "contentType": doc.get("contentType"),
         "level": doc.get("level"),
         "language": doc.get("language"),
-        "date": edm,
-        "year": int(edm[:4]) if edm else None,
+        "date": date,
+        "year": int(date[:4]) if date else None,
         "keywords": doc.get("keywords") or [],
         "webUrl": doc.get("webUrl"),
         "durationSeconds": doc.get("durationSeconds"),
         "hidden": bool(doc.get("hidden")),
+        "expiresAt": edm(doc.get("expiresAt")),
     }
 
 

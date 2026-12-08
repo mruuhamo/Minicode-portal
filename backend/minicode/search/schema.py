@@ -52,6 +52,7 @@ def _parent_fields() -> list[dict[str, Any]]:
         _f("webUrl"),
         _f("durationSeconds", "Edm.Int32"),
         _f("hidden", "Edm.Boolean", filterable=True),
+        _f("expiresAt", "Edm.DateTimeOffset", filterable=True, sortable=True),
     ]
 
 

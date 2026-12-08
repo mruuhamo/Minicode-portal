@@ -151,6 +151,8 @@ class MockCloud:
         }
         if is_video:
             item["video"] = {"duration": int(entry.get("duration_min", 1) * 60_000), "width": 1920, "height": 1080}
+            if entry.get("expires_in_days") is not None:
+                item["_expires"] = _iso(self.now.replace(microsecond=0) + timedelta(days=entry["expires_in_days"]))
         self._put(item_id, item, folder)
         self.content[item_id] = f"FAKE-MEDIA:{item_id}".encode()
         if entry.get("transcript"):
@@ -167,6 +169,14 @@ class MockCloud:
         self.content[tid] = vtt
         return self._put(tid, {"name": name, "createdDateTime": video["createdDateTime"], "createdBy": video["createdBy"],
                                "size": len(vtt), "file": {"mimeType": "text/vtt"}}, video["_folder"])
+
+    def set_expiry(self, item_id: str, when: datetime | None) -> None:
+        """Like extending/removing the expiry in OneDrive: changes the list item field, not the file (cTag stays)."""
+        item = self.items[item_id]
+        if when is None:
+            item.pop("_expires", None)
+        else:
+            item["_expires"] = _iso(when)
 
     def touch(self, item_id: str) -> None:
         item = self.items[item_id]
@@ -233,7 +243,8 @@ class MockCloud:
             item = self.items.get(m.group(1))
             if not item or "deleted" in item:
                 return _error(404, "itemNotFound")
-            return _json({**self._public(item), "@microsoft.graph.downloadUrl": f"{DOWNLOAD_BASE}/{item['id']}"})
+            body = {**self._public(item, params.get("$expand")), "@microsoft.graph.downloadUrl": f"{DOWNLOAD_BASE}/{item['id']}"}
+            return _json(body)
         if re.fullmatch(rf"/drives/{d}/root/delta", path):
             return self._delta(params.get("token"))
         return _error(400, "invalidRequest", path)
@@ -284,14 +295,17 @@ class MockCloud:
         } for sid, sub in self.subscriptions.items()]}
 
     @staticmethod
-    def _public(item: dict[str, Any]) -> dict[str, Any]:
-        return {k: v for k, v in item.items() if not k.startswith("_")}
+    def _public(item: dict[str, Any], expand: str | None = None) -> dict[str, Any]:
+        out = {k: v for k, v in item.items() if not k.startswith("_")}
+        if expand and "_ExpirationDate" in expand and "file" in item:
+            out["listItem"] = {"fields": {"_ExpirationDate": item["_expires"]} if item.get("_expires") else {}}
+        return out
 
     def _children(self, folder: str, request: httpx.Request, params: dict[str, str]) -> httpx.Response:
         kids = sorted((i for i in self.items.values() if i.get("_folder") == folder), key=lambda i: i["name"])
         start = int(params.get("$skiptoken", 0))
         page = kids[start : start + self.page_size]
-        body: dict[str, Any] = {"value": [self._public(i) for i in page]}
+        body: dict[str, Any] = {"value": [self._public(i, params.get("$expand")) for i in page]}
         if start + self.page_size < len(kids):
             body["@odata.nextLink"] = str(request.url.copy_merge_params({"$skiptoken": str(start + self.page_size)}))
         return _json(body)

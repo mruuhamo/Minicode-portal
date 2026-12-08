@@ -143,3 +143,36 @@ def test_explicit_drive_id_skips_site_lookup(cloud: MockCloud) -> None:
     source = GraphRecordingSource("", drive_id=cloud.drive_id, folder_path=cloud.folder, client=client)
     assert list(source.list_recordings())
     assert not any("/sites/" in str(r.url) for r in cloud.requests)
+
+
+def test_reads_recording_expiry_from_list_item_field(source: GraphRecordingSource, cloud: MockCloud) -> None:
+    recs = {r.title.split("-")[0]: r for r in source.list_recordings()}
+    assert recs["Minicode_ Threat Modeling"].expires_at == NOW + timedelta(days=12)
+    assert recs["Minicode_ CD for SQL databases"].expires_at is None  # never expires
+    children = [str(r.url) for r in cloud.requests if ":/children" in str(r.url) and "skiptoken" not in str(r.url)]
+    assert children and all("%24expand=listItem" in u for u in children)
+
+
+def test_delta_change_fetches_expiry_separately(cloud: MockCloud, source: GraphRecordingSource) -> None:
+    cursor = source.latest_cursor()
+    added = cloud.add_recording({"stem": "Minicode_ New talk", "days_ago": 0, "expires_in_days": 120})
+    (change,), _ = source.list_changes(cursor)
+    assert change.recording.id == added["id"] and change.recording.expires_at == NOW + timedelta(days=120)
+
+
+def test_expiry_field_name_variants_and_400_fallback(cloud: MockCloud) -> None:
+    from minicode.ingestion.graph import _expiry
+
+    assert _expiry({"listItem": {"fields": {"OData__ExpirationDate": "2027-01-02T03:04:05Z"}}}) == datetime(2027, 1, 2, 3, 4, 5, tzinfo=UTC)
+    assert _expiry({"media": {"expirationDateTime": "2027-01-02T00:00:00Z"}}) == datetime(2027, 1, 2, tzinfo=UTC)
+    assert _expiry({"listItem": {"fields": {"_ExpirationDate": "not a date"}}}) is None
+
+    def strict(request: httpx.Request) -> httpx.Response:  # a tenant where the expand is rejected
+        if "expand" in request.url.query.decode():
+            return httpx.Response(400, json={"error": {"code": "invalidRequest"}})
+        return cloud.handle(request)
+
+    client = GraphClient(StaticTokenProvider("tkn"), transport=httpx.MockTransport(strict), sleep=lambda _: None)
+    source = GraphRecordingSource(cloud.site_id, folder_path=cloud.folder, client=client)
+    recs = list(source.list_recordings())
+    assert len(recs) == 9 and all(r.expires_at is None for r in recs) and source.expiry_lookup is False

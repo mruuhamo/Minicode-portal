@@ -34,6 +34,7 @@ class Manifest:
     stage: Stage = Stage.DISCOVERED
     etag: str | None = None
     recorded_at: str | None = None
+    expires_at: str | None = None
     file_name: str | None = None
     web_url: str | None = None
     transcript_source: str | None = None  # teams-vtt | azure-speech

@@ -30,6 +30,7 @@ from typing import Any, Protocol
 
 from minicode.ingestion.graph import GraphClient
 from minicode.ingestion.http import HttpError
+from minicode.ingestion.locking import SyncLock, run_exclusive
 from minicode.storage import INVENTORY, BlobStore, atomic_replace, get_json, put_json
 
 log = logging.getLogger(__name__)
@@ -245,6 +246,7 @@ class SyncWorker:
     run_sync: Callable[[], dict[str, Any]]
     clock: Callable[[], datetime] = field(default=lambda: datetime.now(UTC))
     on_subscription_lost: Callable[[], Any] | None = None
+    lock: SyncLock | None = None  # shared with the hourly timer so the two never sync at the same time
 
     def _known_subscription(self) -> str | None:
         if not self.store.exists(INVENTORY, SUBSCRIPTION_PATH):
@@ -273,7 +275,13 @@ class SyncWorker:
         if last and _parse(last["startedAt"]) >= received:
             return {"skipped": "covered by sync started " + last["startedAt"], "message": message.get("id")}
         started = self.clock()
-        result = self.run_sync()
+        if self.lock is None:
+            result = self.run_sync()
+        else:
+            ran, result = run_exclusive(self.lock, self.run_sync, f"notification sync {message.get('id')}")
+            if not ran:
+                # The running sync (or the next hourly timer) picks the change up; nothing to retry.
+                return {"skipped": "sync already running", "message": message.get("id")}
         put_json(self.store, INVENTORY, LAST_SYNC_PATH,
                  {"startedAt": _iso(started), "finishedAt": _iso(self.clock()), "trigger": message.get("reason", "change"),
                   "message": message.get("id")})

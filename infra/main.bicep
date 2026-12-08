@@ -45,6 +45,10 @@ param claudeFoundryEndpoint string = ''
 
 param claudeDeployment string = 'claude-sonnet-4-6'
 
+@description('Show the expiring-soon badge when a recording expires within this many days (Teams auto-expiry).')
+@minValue(1)
+param expiryWarningDays int = 30
+
 @description('Language of the generated summaries.')
 param summaryLanguage string = 'English'
 
@@ -221,6 +225,7 @@ module functionApp 'modules/functionapp.bicep' = {
       CLAUDE_FOUNDRY_ENDPOINT: empty(claudeFoundryEndpoint) ? ai.outputs.endpoint : claudeFoundryEndpoint
       CLAUDE_DEPLOYMENT: claudeDeployment
       SUMMARY_LANGUAGE: summaryLanguage
+      EXPIRY_WARNING_DAYS: string(expiryWarningDays)
       AUTH_MODE: 'entra' // never 'dev' in Azure; the code also refuses dev mode in prod
       AUTH_TENANT_ID: subscription().tenantId
       API_CLIENT_ID: apiClientId

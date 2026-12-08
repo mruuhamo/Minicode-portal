@@ -34,3 +34,4 @@ class Recording:
     folder_path: str | None = None
     file_name: str | None = None
     list_item_unique_id: str | None = None  # sharepointIds.listItemUniqueId -> Stream embed URL (week 4)
+    expires_at: datetime | None = None  # Teams auto-expiry (_ExpirationDate list field; UNVERIFIED until real Graph access)

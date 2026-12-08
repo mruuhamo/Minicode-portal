@@ -203,3 +203,36 @@ def test_health_is_unauthenticated(api) -> None:  # noqa: ANN001
 
     api.c.authenticator = Deny()
     assert call(api, "GET", "/api/health") == (200, {"status": "ok"})
+
+
+def test_expiry_status_in_list_detail_and_admin_filter(api) -> None:  # noqa: ANN001
+    threat = rid(api, "Minicode_ Threat Modeling")
+    _, body = call(api, "GET", "/api/minicodes", top="50")
+    by_id = {i["id"]: i for i in body["items"]}
+    assert by_id[threat]["expiryStatus"] == "expiring" and 10 <= by_id[threat]["expiresInDays"] <= 12
+    assert by_id[rid(api)]["expiryStatus"] is None and by_id[rid(api)]["expiresAt"]  # bicep: ~100 days left
+    assert call(api, "GET", f"/api/minicodes/{threat}")[1]["expiryStatus"] == "expiring"
+    _, body = call(api, "GET", "/api/search", q="threat modeling")
+    assert body["items"][0]["expiryStatus"] == "expiring"
+
+    _, body = call(api, "GET", "/api/manage/minicodes", expiring="true")
+    assert body["counts"]["expiring"] == 2 == body["count"] and body["counts"]["expiryWarningDays"] == 30
+    assert body["items"][0]["id"] == threat  # soonest first
+    assert call(api, "GET", "/api/manage/minicodes", expiring="false")[1]["count"] == 5
+    assert call(api, "GET", "/api/manage/minicodes", expiring="soon")[0] == 400
+
+    api.c.search_service.expiry_warning_days = 15
+    assert call(api, "GET", "/api/manage/minicodes", expiring="true")[1]["count"] == 1
+
+
+def test_expiry_info_statuses() -> None:
+    from datetime import UTC, datetime
+
+    from minicode.search.service import expiry_info
+
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    assert expiry_info(None, now, 30)["expiryStatus"] is None
+    assert expiry_info("2025-12-31T00:00:00Z", now, 30)["expiryStatus"] == "expired"
+    assert expiry_info("2026-01-20T00:00:00+00:00", now, 30) == {"expiresAt": "2026-01-20T00:00:00Z",
+                                                                 "expiryStatus": "expiring", "expiresInDays": 19}
+    assert expiry_info("2026-03-01T00:00:00Z", now, 30)["expiryStatus"] is None

@@ -30,6 +30,7 @@ class EnrichmentInput:
     web_url: str | None = None
     etag: str | None = None
     list_item_unique_id: str | None = None
+    expires_at: str | None = None
     chunks: list[dict[str, Any]] = field(default_factory=list)
 
     @property
@@ -92,5 +93,6 @@ def load_input(store: BlobStore, recording_id: str, language: str | None = None)
         web_url=meta.get("web_url"),
         etag=meta.get("etag"),
         list_item_unique_id=meta.get("list_item_unique_id"),
+        expires_at=meta.get("expires_at"),
         chunks=chunks,
     )

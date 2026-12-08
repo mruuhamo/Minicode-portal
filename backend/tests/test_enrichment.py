@@ -224,3 +224,16 @@ def test_pipeline_records_failures_with_fallback(demo, monkeypatch) -> None:  # 
     assert len(summary.errors) == 7
     doc = next(iter(demo.repository.list()))
     assert doc["enrichmentError"] and doc["title"].startswith("Minicode:")  # week 1 fallback still searchable
+
+
+def test_source_only_change_refreshes_without_llm_call(demo) -> None:  # noqa: ANN001
+    from minicode.storage import ARTIFACTS, get_json, put_json
+
+    demo.enrichment_pipeline.run()
+    rid = next(d["id"] for d in demo.repository.list() if d["rawTitle"].startswith("Minicode_ Threat Modeling"))
+    assert demo.repository.get(rid)["expiresAt"]
+    meta = get_json(demo.store, ARTIFACTS, f"recordings/{rid}.json")
+    put_json(demo.store, ARTIFACTS, f"recordings/{rid}.json", {**meta, "expires_at": "2099-01-01T00:00:00+00:00"})
+    summary = demo.enrichment_pipeline.run()
+    assert summary.counts["refreshed"] == 1 and summary.changed == [rid] and not summary.counts.get("enriched")
+    assert demo.repository.get(rid)["expiresAt"] == "2099-01-01T00:00:00+00:00"

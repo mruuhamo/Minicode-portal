@@ -22,6 +22,7 @@ from pathlib import Path
 
 from minicode.ingestion.config import Settings, build_pipeline, build_store, build_subscription_manager
 from minicode.ingestion.fakes import MockCloud
+from minicode.ingestion.locking import build_sync_lock, run_exclusive
 from minicode.ingestion.notifications import LocalQueue, SyncWorker, handle_webhook
 from minicode.ingestion.pipeline import PipelineConfig, RunSummary
 from minicode.ingestion.state import StateStore
@@ -67,9 +68,14 @@ def main(argv: list[str] | None = None) -> int:
     pipeline = build_pipeline(s, config=config)
     since = args.since.replace(tzinfo=args.since.tzinfo or UTC) if args.since else None
     if args.command == "backfill":
-        summary = pipeline.run_backfill(since=since or datetime.now(UTC) - timedelta(days=s.lookback_days))
+        def job() -> RunSummary:
+            return pipeline.run_backfill(since=since or datetime.now(UTC) - timedelta(days=s.lookback_days))
     else:
-        summary = pipeline.run_incremental()
+        job = pipeline.run_incremental
+    ran, summary = run_exclusive(build_sync_lock(build_store(s)), job, args.command)
+    if not ran:
+        print("another delta sync is running (sync lock held); try again when it finishes", file=sys.stderr)
+        return 3
 
     for item in summary.items:
         print(f"  {item['outcome']:<24} {item['title']}")
@@ -128,7 +134,7 @@ def _notifications(command: str, s: Settings, config: PipelineConfig) -> int:
         print(f"webhook call {attempt}: HTTP {result.status}, {len(result.messages)} message(s) enqueued")
         for message in result.messages:
             queue.send(message)
-    worker = SyncWorker(store, lambda: _summary(pipeline.run_incremental()))
+    worker = SyncWorker(store, lambda: _summary(pipeline.run_incremental()), lock=build_sync_lock(store))
     for outcome in worker.drain(queue):
         print("worker:", json.dumps(outcome, default=str))
     print("next: python -m minicode.enrichment run  (enrich + index the new recording)")

@@ -32,6 +32,7 @@ import azure.functions as func
 
 from minicode.api.routes import Api, ApiRequest
 from minicode.ingestion.config import Settings, build_pipeline, build_store, build_subscription_manager
+from minicode.ingestion.locking import build_sync_lock, run_exclusive
 from minicode.ingestion.notifications import SyncWorker, handle_webhook
 from minicode.ingestion.pipeline import PipelineConfig, RunSummary
 from minicode.settings import AppSettings, Components
@@ -126,6 +127,10 @@ def manage_reindex(req: func.HttpRequest) -> func.HttpResponse:
     return _dispatch(req)
 
 
+def _sync_lock():  # noqa: ANN202
+    return build_sync_lock(build_store(Settings.from_env()))
+
+
 @app.route(route="manage/ingest", methods=["POST"])
 def ingest(req: func.HttpRequest) -> func.HttpResponse:
     mode = req.params.get("mode", "incremental")
@@ -136,7 +141,11 @@ def ingest(req: func.HttpRequest) -> func.HttpResponse:
         days = int(req.params["days"]) if req.params.get("days") else None
     except ValueError:
         return func.HttpResponse(json.dumps({"error": "days must be an integer"}), status_code=400, mimetype="application/json")
-    summary = _run(mode, days=days, force=req.params.get("force", "").lower() == "true")
+    force = req.params.get("force", "").lower() == "true"
+    ran, summary = run_exclusive(_sync_lock(), lambda: _run(mode, days=days, force=force), f"manual {mode}")
+    if not ran:
+        return func.HttpResponse(json.dumps({"error": "a delta sync is already running; try again later"}),
+                                 status_code=409, mimetype="application/json")
     body = {k: v for k, v in summary.to_dict().items() if k != "items"}
     return func.HttpResponse(json.dumps(body, default=str), status_code=200, mimetype="application/json")
 
@@ -153,7 +162,9 @@ def ingest_timer(timer: func.TimerRequest) -> None:
     if os.environ.get("INGESTION_ENABLED", "true").lower() != "true":
         log.info("ingestion disabled (INGESTION_ENABLED != true)")
         return
-    summary = _run("incremental")
+    ran, summary = run_exclusive(_sync_lock(), lambda: _run("incremental"), "hourly delta sync")
+    if not ran:
+        return
     log.info("ingestion %s: %s errors=%d", summary.mode, dict(summary.outcomes), len(summary.errors))
     _log_ingestion_errors(summary)
     if os.environ.get("ENRICHMENT_ENABLED", "true").lower() == "true":
@@ -199,7 +210,7 @@ def _subscription_manager():  # noqa: ANN202
 @app.queue_trigger(arg_name="msg", queue_name="%NOTIFICATION_QUEUE%", connection="AzureWebJobsStorage")
 def notification_worker(msg: func.QueueMessage) -> None:
     settings = Settings.from_env()
-    worker = SyncWorker(build_store(settings), _ingest_and_enrich,
+    worker = SyncWorker(build_store(settings), _ingest_and_enrich, lock=_sync_lock(),
                         on_subscription_lost=lambda: _subscription_manager().ensure())
     log.info("notification sync: %s", worker.handle(json.loads(msg.get_body())))
 

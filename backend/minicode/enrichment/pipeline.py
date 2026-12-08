@@ -6,6 +6,8 @@ is unchanged since the last successful enrichment, unless `force`. Admin overrid
 
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 from collections import Counter
 from collections.abc import Callable, Iterable
@@ -49,6 +51,7 @@ def source_fields(item: EnrichmentInput) -> dict[str, Any]:
         "transcriptSource": item.transcript_source,
         "chunkCount": len(item.chunks),
         "etag": item.etag,
+        "expiresAt": item.expires_at,
     }
 
 
@@ -85,6 +88,8 @@ class EnrichmentPipeline:
             summary.counts[outcome] += 1
             if outcome == "failed":
                 summary.errors[m.id] = self._last_error
+            elif outcome == "refreshed":
+                summary.changed.append(m.id)
             elif outcome == "enriched":
                 summary.changed.append(m.id)
                 doc = self.repo.get(m.id) or {}
@@ -98,9 +103,17 @@ class EnrichmentPipeline:
     def enrich_one(self, recording_id: str, force: bool = False) -> str:
         item = load_input(self.store, recording_id)
         doc = self.repo.get(recording_id) or new_document(recording_id, {})
-        doc.update(source_fields(item))
+        fields = source_fields(item)
+        source_hash = hashlib.sha256(json.dumps(fields, sort_keys=True, default=str).encode()).hexdigest()[:16]
+        source_changed = doc.get("sourceHash") != source_hash
+        doc.update(fields)
+        doc["sourceHash"] = source_hash
         input_hash = item.input_hash(PROMPT_VERSION, self.enricher.llm.name)
         if not force and doc.get("llm") and (doc.get("enrichment") or {}).get("inputHash") == input_hash:
+            if source_changed:
+                # e.g. an extended expiry: no new LLM call, but the catalogue and index must follow.
+                self.repo.upsert(compute_effective(doc))
+                return "refreshed"
             return "unchanged"
         try:
             outcome = self.enricher.enrich(item)

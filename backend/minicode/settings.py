@@ -52,6 +52,7 @@ class AppSettings:
     search_endpoint: str | None = None
     search_index_prefix: str = "minicode"
     semantic_ranker: bool = False
+    expiry_warning_days: int = 30  # "expiring soon" badge / admin filter threshold
     # auth
     auth_mode: str = "entra"  # entra | dev
     tenant_id: str | None = None
@@ -89,6 +90,7 @@ class AppSettings:
             search_endpoint=_env("SEARCH_ENDPOINT"),
             search_index_prefix=_env("SEARCH_INDEX_PREFIX", d.search_index_prefix) or "",
             semantic_ranker=_bool("SEMANTIC_RANKER", d.semantic_ranker),
+            expiry_warning_days=max(0, int(_env("EXPIRY_WARNING_DAYS", str(d.expiry_warning_days)) or d.expiry_warning_days)),
             auth_mode=(_env("AUTH_MODE", d.auth_mode) or "").lower(),
             tenant_id=_env("AUTH_TENANT_ID", _env("AZURE_TENANT_ID")),
             api_client_id=_env("API_CLIENT_ID"),
@@ -189,7 +191,8 @@ class Components:
         from minicode.search.service import SearchService
 
         s = self.settings
-        return SearchService(self.search_backend, self.repository, self.embedder, s.search_index_prefix, s.semantic_ranker)
+        return SearchService(self.search_backend, self.repository, self.embedder, s.search_index_prefix, s.semantic_ranker,
+                             expiry_warning_days=s.expiry_warning_days)
 
     @cached_property
     def authenticator(self):  # noqa: ANN201

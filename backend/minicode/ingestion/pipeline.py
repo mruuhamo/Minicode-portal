@@ -179,6 +179,13 @@ class IngestionPipeline:
         same = m is not None and m.etag == rec.etag
         if m and same and not self.config.force:
             if m.stage == Stage.CHUNKED and not (m.transcript_source == "azure-speech" and rec.has_transcript):
+                expires = rec.expires_at.isoformat() if rec.expires_at else None
+                if expires != m.expires_at:
+                    # An extended/removed expiry changes the list item field, not the file, so the cTag stays.
+                    self._write_metadata(rec)
+                    m.expires_at = expires
+                    self.state.save(m, self.clock(), f"expiry changed to {expires}")
+                    return "expiry_updated"
                 return "unchanged"
             if m.stage == Stage.TRANSCRIPTION_PENDING:
                 return self._poll(m)
@@ -188,6 +195,7 @@ class IngestionPipeline:
             m = Manifest(id=rec.id, attempts=m.attempts if m and same else 0)
         m.title, m.etag, m.file_name, m.web_url = rec.title, rec.etag, rec.file_name, rec.web_url
         m.recorded_at = rec.recorded_at.isoformat() if rec.recorded_at else None
+        m.expires_at = rec.expires_at.isoformat() if rec.expires_at else None
         try:
             self._write_metadata(rec)
             vtt = self.source.get_transcript(rec)

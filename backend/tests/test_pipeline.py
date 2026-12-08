@@ -230,3 +230,16 @@ def test_settings_from_env(tmp_path: Path) -> None:
         build_pipeline(Settings(source="nope", local_root=tmp_path))
     with pytest.raises(ValueError):
         build_pipeline(Settings(storage="azure"))
+
+
+def test_expiry_is_stored_and_refreshed_without_reingest(cloud: MockCloud, store: LocalBlobStore) -> None:
+    make(cloud, store, wait_for_speech=True).run_backfill()
+    rid = cloud.find("Minicode_ Threat Modeling")
+    assert get_json(store, ARTIFACTS, f"recordings/{rid}.json")["expires_at"] == (NOW + timedelta(days=12)).isoformat()
+    assert StateStore(store).get(rid).expires_at == (NOW + timedelta(days=12)).isoformat()
+
+    cloud.set_expiry(rid, None)  # owner removed the expiry in OneDrive: the file (cTag) is unchanged
+    second = make(cloud, store, wait_for_speech=True).run_backfill()
+    assert dict(second.outcomes) == {"unchanged": IN_WINDOW - 1, "expiry_updated": 1}
+    assert get_json(store, ARTIFACTS, f"recordings/{rid}.json")["expires_at"] is None
+    assert dict(make(cloud, store).run_backfill().outcomes) == {"unchanged": IN_WINDOW}

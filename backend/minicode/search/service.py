@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import base64
 import json
+import math
 from collections import Counter
+from collections.abc import Callable
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlencode, urlsplit, urlunsplit
 
@@ -12,11 +15,23 @@ from minicode.enrichment.embeddings import Embedder
 from minicode.enrichment.inputs import mmss
 from minicode.enrichment.repository import CatalogRepository
 from minicode.search.backend import Filters, SearchBackend, SearchRequest
-from minicode.search.indexer import parent_fields, search_key
+from minicode.search.indexer import edm, parent_fields, search_key
 from minicode.search.schema import FACETS, chunks_index, recordings_index
 
 LIST_FIELDS = ("id", "title", "summary", "presenter", "date", "topics", "contentType", "level", "language", "keywords",
-               "webUrl", "durationSeconds")
+               "webUrl", "durationSeconds", "expiresAt")
+DEFAULT_EXPIRY_WARNING_DAYS = 30
+
+
+def expiry_info(expires_at: str | None, now: datetime, warning_days: int) -> dict[str, Any]:
+    """`expiryStatus`: "expired" | "expiring" (within `warning_days`) | None, computed at read time."""
+    when = edm(expires_at)
+    if not when:
+        return {"expiresAt": None, "expiryStatus": None, "expiresInDays": None}
+    delta = datetime.fromisoformat(when.replace("Z", "+00:00")) - now
+    days = math.floor(delta.total_seconds() / 86400)
+    status = "expired" if delta.total_seconds() <= 0 else "expiring" if days < warning_days else None
+    return {"expiresAt": when, "expiryStatus": status, "expiresInDays": days}
 SORTS = {"date": ("date", True), "-date": ("date", True), "+date": ("date", False), "title": ("title", False),
          "level": ("level", False)}
 CANDIDATES = 200  # chunk hits fetched per search before grouping by recording
@@ -55,15 +70,16 @@ def stream_embed_url(web_url: str | None, unique_id: str | None, start: float | 
     return urlunsplit((parts.scheme, parts.netloc, f"{site}/_layouts/15/embed.aspx", query, ""))
 
 
-def api_view(doc: dict[str, Any], admin: bool = False) -> dict[str, Any]:
-    edm = parent_fields(doc)["date"]
+def api_view(doc: dict[str, Any], admin: bool = False, now: datetime | None = None,
+             warning_days: int = DEFAULT_EXPIRY_WARNING_DAYS) -> dict[str, Any]:
+    edm_date = parent_fields(doc)["date"]
     view = {
         "id": doc["id"],
         "title": doc.get("title"),
         "summary": doc.get("summary"),
         "presenter": doc.get("presenter"),
         "date": doc.get("date"),
-        "recordedAt": edm,
+        "recordedAt": edm_date,
         "topics": doc.get("topics") or [],
         "contentType": doc.get("contentType"),
         "level": doc.get("level"),
@@ -74,6 +90,7 @@ def api_view(doc: dict[str, Any], admin: bool = False) -> dict[str, Any]:
         "durationSeconds": doc.get("durationSeconds"),
         "transcriptSource": doc.get("transcriptSource"),
         "chunkCount": doc.get("chunkCount"),
+        **expiry_info(doc.get("expiresAt"), now or datetime.now(UTC), warning_days),
     }
     if admin:
         view.update(
@@ -110,6 +127,8 @@ class SearchService:
         embedder: Embedder,
         prefix: str = "minicode",
         semantic: bool = False,
+        expiry_warning_days: int = DEFAULT_EXPIRY_WARNING_DAYS,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self.backend = backend
         self.repo = repository
@@ -117,6 +136,14 @@ class SearchService:
         self.recordings_name = recordings_index(prefix)["name"]
         self.chunks_name = chunks_index(prefix)["name"]
         self.semantic = semantic
+        self.expiry_warning_days = expiry_warning_days
+        self.clock = clock
+
+    def expiry(self, expires_at: str | None) -> dict[str, Any]:
+        return expiry_info(expires_at, self.clock(), self.expiry_warning_days)
+
+    def view(self, doc: dict[str, Any], admin: bool = False) -> dict[str, Any]:
+        return api_view(doc, admin, self.clock(), self.expiry_warning_days)
 
     def list_minicodes(self, filters: Filters, top: int = 20, skip: int = 0, sort: str = "date") -> dict[str, Any]:
         if sort not in SORTS:
@@ -124,7 +151,8 @@ class SearchService:
         req = SearchRequest(filters=filters, facets=list(FACETS), top=top, skip=skip, order_by=[SORTS[sort]],
                             select=list(LIST_FIELDS))
         resp = self.backend.search(self.recordings_name, req)
-        items = [{**{k: h.doc.get(k) for k in LIST_FIELDS}, "date": (h.doc.get("date") or "")[:10] or None}
+        items = [{**{k: h.doc.get(k) for k in LIST_FIELDS}, "date": (h.doc.get("date") or "")[:10] or None,
+                  **self.expiry(h.doc.get("expiresAt"))}
                  for h in resp.hits]
         return {"items": items, "count": resp.count, "top": top, "skip": skip, "facets": resp.facets}
 
@@ -132,7 +160,7 @@ class SearchService:
         doc = self.repo.get(recording_id)
         if doc is None or doc.get("status") == "deleted" or (doc.get("hidden") and not admin):
             return None
-        view = api_view(doc, admin)
+        view = self.view(doc, admin)
         req = SearchRequest(filters=Filters(recording_ids=[recording_id], kinds=["chunk"], include_hidden=True), top=1000,
                             order_by=[("chunkIndex", False)], select=["id", "start", "end", "speakers", "content"])
         view["chapters"] = [
@@ -160,6 +188,7 @@ class SearchService:
             if g is None:
                 g = groups[rid] = {
                     "id": rid, **{k: d.get(k) for k in LIST_FIELDS if k != "id"}, "date": (d.get("date") or "")[:10] or None,
+                    **self.expiry(d.get("expiresAt")),
                     "score": hit.reranker_score if hit.reranker_score is not None else hit.score, "rank": rank,
                     "matchedSummary": False, "hits": [], "_facet": d,
                 }
