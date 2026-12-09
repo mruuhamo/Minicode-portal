@@ -66,7 +66,7 @@ Questions to clear before running AI over recordings (week 3):
 
 ## 4. Other open items found in week 1
 
-- [ ] Confirm the **source list**: the pasted list has a duplicated header row and 6 exact duplicate titles (see [inventory report](inventory-report.md)).
+- [x] Confirm the **source list**: the duplicated header row and the 6 exact duplicate titles were removed (217 unique titles, see [inventory report](inventory-report.md)).
 - [ ] Provide **dates** (or get Graph access) - the list has no dates but spans 2018-2026; scope is "last 1 year".
 - [ ] Decide Cosmos DB (default) vs Azure SQL for metadata.
 - [ ] Azure subscription + owner e-mail for budget alerts (`budgetContactEmails` in `infra/env/*.bicepparam`).

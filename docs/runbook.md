@@ -85,7 +85,8 @@ The script checks the following, and exit code 0 means all checks passed:
 | Budget (50/80/100 % actual, 100 % forecast) | Speech backlog, LLM re-runs or a tier change | See [cost-estimate.md](cost-estimate.md) |
 
 **Routine work:**
-- Weekly: review the `needsReview` items in the admin view.
+- Weekly: review the `needsReview` items and the **Expiring soon** list in the admin view (threshold: the `expiryWarningDays` Bicep parameter / `EXPIRY_WARNING_DAYS`).
+- A `sync already running` log line means the queue worker and the timer overlapped; the second run skipped (expected). A stuck lease expires after 60 s.
 - Monthly: check cost and alert noise.
 - Yearly: rotate `graph-client-state` (set a new value; the subscription timer recreates the subscription on its next run).
 

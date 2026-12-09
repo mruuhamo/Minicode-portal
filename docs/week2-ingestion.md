@@ -149,5 +149,17 @@ All of these are set by `infra/main.bicep`.
   Until then, recordings without a sidecar VTT go to Speech, which costs more but works.
 - **Speech API details.** Diarization (`diarization.enabled` + `maxSpeakers`) combined with language identification on `2024-11-15` is unverified. Check it with a real request; if the combination is rejected, fall back to a fixed `fi-FI` locale.
 - **Long recordings in Functions.** Extracting audio from a 1–2 h, 1 GB video on Flex Consumption may approach timeouts or disk limits. Measure on a real file; alternatives are streaming the download URL straight into ffmpeg (already supported) or a Container Apps job.
-- **Expired / deleted recordings.** Deletions are handled via delta. Teams' automatic recording **expiration** moves files to the recycle bin, so they show up as deletions. Detecting "expiring soon" (the `expirationDateTime` media facet) is TBD.
+- **Expired / deleted recordings.** Deletions are handled via delta. Teams' automatic recording **expiration** moves files to the recycle bin, so they show up as deletions. "Expiring soon" detection is implemented, see [Recording expiry](#recording-expiry).
+
+### Recording expiry
+
+Teams stores a recording's auto-expiry in the hidden SharePoint library column `_ExpirationDate` (read-only to list-item
+writes). The Graph source requests it with `$expand=listItem($expand=fields($select=_ExpirationDate))` on folder listings
+and with one extra `GET /drives/{d}/items/{id}` per changed video in delta runs (delta does not support `$expand`). It
+also accepts `OData__ExpirationDate` and a `media.expirationDateTime` facet. If a tenant rejects the expand (400), the
+lookup is switched off for that run and ingestion continues without expiry. The value is saved in the recording
+metadata and the manifest. An expiry change alone (the owner sets *Never*) does not change the file's cTag, so the
+pipeline compares it and rewrites the metadata (`expiry_updated`) without re-downloading anything; enrichment then
+refreshes the catalogue doc without an LLM call. **Unverified** until one real recording is inspected via Graph. In the
+mock data, `expires_in_days` in `samples/recordings.json` sets it.
 - **Folder path.** Assumed to be `General/Recordings`; confirm the actual channel name.

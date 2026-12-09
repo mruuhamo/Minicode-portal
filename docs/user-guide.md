@@ -56,7 +56,8 @@ for screen readers. Report any accessibility issue through the feedback link.
 - Titles, summaries and tags are produced by AI and checked by curators. They can be wrong. The recording is the
   source of truth.
 - New minicodes appear automatically, usually within 2 hours of the recording being saved in the channel.
-- Recordings that Teams has expired or deleted disappear from the Learning section as well.
+- Recordings that Teams has expired or deleted disappear from the Learning section as well. An **Expires in N days**
+  badge warns when a recording is about to expire. Ask the recording owner to set its expiration to *Never*.
 
 ## For admins (curators)
 
@@ -69,6 +70,8 @@ Learning section.
 
 - **Needs review** (the default view) lists minicodes where the AI was unsure, enrichment failed, or nothing has been
   enriched yet. Work through this list about once a week.
+- **Expiring soon** lists recordings that Teams will remove within the warning window (default 30 days), soonest first.
+  Ask the owner to set the expiration to *Never* in Stream/SharePoint.
 - **All** and **Hidden** show everything else. Filter by title or presenter.
 
 ### Correct a minicode

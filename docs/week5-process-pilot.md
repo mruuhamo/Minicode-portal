@@ -184,7 +184,7 @@ customEvents
 4. **Telemetry consent and retention** for `search_no_results` query text: needs an OK from legal/HR, together with the week 1 AI-processing check.
 5. **Pilot participants and dates.** The plan assumes week 5, starting on day 1.
 6. **Publishing window.** The process promises "within 2 hours". Is that right for the organizers?
-7. **Concurrency.** The queue worker and the hourly timer can both run a delta sync. The delta cursor is written at the end, so a duplicate run is safe but wasteful. Consider `WEBSITE_MAX_DYNAMIC_APPLICATION_SCALE_OUT=1` or a blob lease if this shows up in the logs.
+7. **Concurrency (resolved).** The queue worker, the hourly timer, `POST /api/manage/ingest` and the CLI take one sync lock: a blob lease on `inventory/locks/delta-sync` in Azure (60 s, auto-renewed), or a lock file locally (stale after 2 h). A run that cannot get it skips and logs `sync already running`; the manual ingest returns 409 and the CLI exits with code 3.
 8. Still open from earlier weeks:
    - Stream embed URL and timestamp format;
    - sidecar `.vtt` assumption;

@@ -76,5 +76,6 @@ Admin corrections are never overwritten by later AI runs, and every change is lo
 
 - Teams meeting recordings can have an **automatic expiry date** (tenant default, often 120 days). An expired recording disappears from SharePoint, and then from the Learning section at the next sync.
 - To keep a minicode, the recording owner removes the expiry. In the recording's details in Stream or SharePoint, set **Expiration date** to *Never*.
+- The Learning section shows an **Expires in N days** badge, and admins have an **Expiring soon** list, so there is time to react.
 - Transcripts, summaries and tags are kept in the Learning section's own storage, but the video can't play once the file is gone.
 - To remove a minicode on purpose, delete the recording or ask an admin to hide it.

@@ -210,8 +210,11 @@ Record the decision (model, date, reason) at the top of `docs/model-comparison.m
    signed-in employee" instead be enforced by tenant only, or through an assignment-required app registration?
 3. **Stream timestamp links**: `?nav=` (base64 `playbackOptions.startTimeInSeconds`) is unverified against our tenant.
    Check it with one real recording.
-4. **Mixed Finnish/English analyzer**: one `standard.lucene` analyzer for both languages, since there is no Finnish stemming
-   in a mixed field. Vectors cover recall. Revisit this if Finnish keyword search feels weak.
+4. **Finnish analyzer**: every text keeps the language-neutral `standard.lucene` field. Recordings whose `language`
+   starts with `fi` also fill `titleFi`, `summaryFi` and `contentFi`, which use the `fi.microsoft` analyzer (stemming,
+   compounds), so `putki` finds `putkessa`. Searches cover both, and hits prefer the `contentFi` highlights. Adding fields is
+   non-breaking for an existing index; re-index to fill them. The local backend imitates this with a crude Finnish stemmer
+   (case-ending stripping, ä/ö folding), so local relevance differs from Azure. Check with real Finnish content.
 5. **Facet counts for text search** are computed over the top 200 chunk hits, grouped. That is fine at our scale, but it is
    not exact.
 6. **Claude availability in swedencentral** (or the closest EU region) and the data-processing terms. This is part of the
