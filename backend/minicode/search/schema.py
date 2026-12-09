@@ -15,9 +15,12 @@ API_VERSION = "2024-07-01"
 VECTOR_PROFILE = "minicode-hnsw"
 SEMANTIC_CONFIG = "minicode-semantic"
 FACETS = ("topics", "contentType", "level", "presenter", "language", "year")
-# Language analyzer for transcript text: most content is English, some Finnish. A single standard
-# analyzer keeps mixed-language content searchable; per-language fields are an open question.
+# Language analyzers: every text is indexed with the language-neutral standard analyzer; Finnish
+# recordings (language "fi*") also fill the `*Fi` twin fields analysed with the Finnish analyzer
+# (stemming, compound handling), so inflected Finnish queries match. Searches cover both fields.
 TEXT_ANALYZER = "standard.lucene"
+FINNISH_ANALYZER = "fi.microsoft"
+FINNISH_FIELDS = {"title": "titleFi", "summary": "summaryFi", "content": "contentFi"}
 
 
 def _f(name: str, type_: str = "Edm.String", **kw: Any) -> dict[str, Any]:
@@ -41,6 +44,8 @@ def _parent_fields() -> list[dict[str, Any]]:
     return [
         _f("title", searchable=True, analyzer=TEXT_ANALYZER),
         _f("summary", searchable=True, analyzer=TEXT_ANALYZER),
+        _f("titleFi", searchable=True, analyzer=FINNISH_ANALYZER),
+        _f("summaryFi", searchable=True, analyzer=FINNISH_ANALYZER),
         _f("presenter", searchable=True, filterable=True, facetable=True, sortable=True),
         _f("topics", "Collection(Edm.String)", filterable=True, facetable=True),
         _f("contentType", filterable=True, facetable=True),
@@ -85,6 +90,7 @@ def chunks_index(prefix: str = "minicode", dimensions: int = 1024, semantic: boo
             _f("end", "Edm.Double"),
             _f("speakers", "Collection(Edm.String)", filterable=True, searchable=True),
             _f("content", searchable=True, analyzer=TEXT_ANALYZER),
+            _f("contentFi", searchable=True, analyzer=FINNISH_ANALYZER),
             {
                 "name": "contentVector",
                 "type": "Collection(Edm.Single)",
@@ -110,7 +116,8 @@ def chunks_index(prefix: str = "minicode", dimensions: int = 1024, semantic: boo
                     "name": SEMANTIC_CONFIG,
                     "prioritizedFields": {
                         "titleField": {"fieldName": "title"},
-                        "prioritizedContentFields": [{"fieldName": "content"}, {"fieldName": "summary"}],
+                        "prioritizedContentFields": [{"fieldName": "content"}, {"fieldName": "contentFi"},
+                                                     {"fieldName": "summary"}],
                         "prioritizedKeywordsFields": [{"fieldName": "topics"}, {"fieldName": "keywords"}],
                     },
                 }

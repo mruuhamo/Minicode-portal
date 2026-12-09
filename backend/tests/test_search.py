@@ -266,3 +266,39 @@ def test_stream_embed_url_targets_site_embed_page() -> None:
     assert json.loads(q["embed"][0]) == {"ust": True, "hv": "CopyEmbedCode", "st": 125}
     assert "st" not in json.loads(parse_qs(urlsplit(stream_embed_url("https://t/sites/s/x.mp4", "id")).query)["embed"][0])
     assert stream_embed_url("https://t/sites/s/x.mp4", None) is None
+
+
+# --- Finnish analyzer (#19) ---------------------------------------------------------------------
+
+
+def test_finnish_twin_fields_use_finnish_analyzer() -> None:
+    from minicode.search.schema import FINNISH_ANALYZER, FINNISH_FIELDS
+
+    for idx in (chunks_index(), recordings_index()):
+        fields = {f["name"]: f for f in idx["fields"]}
+        for base, twin in FINNISH_FIELDS.items():
+            if base in fields:
+                assert fields[twin]["analyzer"] == FINNISH_ANALYZER and fields[twin]["searchable"]
+                assert fields[base]["analyzer"] == "standard.lucene"  # existing field unchanged: non-breaking
+
+
+def test_fi_stem_matches_inflected_forms() -> None:
+    from minicode.search.local import fi_stem
+
+    assert fi_stem("putki") == fi_stem("putkessa")
+    assert fi_stem("tietokanta") == fi_stem("tietokannoille")
+    assert fi_stem("hyväksyntä") == fi_stem("hyvaksynta")  # ä/ö folding
+
+
+def test_finnish_recording_is_found_by_inflected_query(indexed) -> None:  # noqa: ANN001
+    cd = rid(indexed, "Minicode_ CD for SQL databases")
+    assert indexed.repository.get(cd)["language"].startswith("fi")
+    hits = indexed.search_backend.search(indexed.indexer.chunks_name, SearchRequest(filters=Filters(recording_ids=[cd]), top=100))
+    assert all(h.doc["contentFi"] == h.doc["content"] for h in hits.hits)
+    bicep_hits = indexed.search_backend.search(indexed.indexer.chunks_name,
+                                               SearchRequest(filters=Filters(recording_ids=[rid(indexed, BICEP)])))
+    assert all(h.doc.get("contentFi") is None for h in bicep_hits.hits)  # English docs leave the twin empty
+
+    result = indexed.search_service.search("putki", Filters(), top=5)  # transcript says "putkessa", "esimerkkiputki"
+    top = result["items"][0]
+    assert top["id"] == cd and any("<em>putkessa</em>" in h for hit in top["hits"] for h in hit["highlights"])

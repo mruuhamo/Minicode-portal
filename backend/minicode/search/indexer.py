@@ -46,11 +46,18 @@ def to_edm_datetime(doc: dict[str, Any]) -> str | None:
     return f"{d}T00:00:00Z" if d else None
 
 
+def is_finnish(doc: dict[str, Any]) -> bool:
+    return str(doc.get("language") or "").lower().startswith("fi")
+
+
 def parent_fields(doc: dict[str, Any]) -> dict[str, Any]:
     date = to_edm_datetime(doc)
+    fi = is_finnish(doc)
     return {
         "title": doc.get("title"),
         "summary": doc.get("summary"),
+        "titleFi": doc.get("title") if fi else None,
+        "summaryFi": doc.get("summary") if fi else None,
         "presenter": doc.get("presenter"),
         "topics": doc.get("topics") or [],
         "contentType": doc.get("contentType"),
@@ -128,16 +135,18 @@ class Indexer:
         chunks_path = f"chunks/{rid}.json"
         chunks = get_json(self.store, ARTIFACTS, chunks_path)["chunks"] if self.store.exists(ARTIFACTS, chunks_path) else []
         parent = parent_fields(doc)
+        fi = is_finnish(doc)
         summary_text = "\n".join(x for x in (doc.get("title"), doc.get("summary"), ", ".join(doc.get("keywords") or [])) if x)
         docs: list[dict[str, Any]] = [{
             "id": search_key(f"{rid}-summary"), "recordingId": rid, "kind": "summary", "chunkIndex": -1,
-            "start": 0.0, "end": 0.0, "speakers": [], "content": summary_text, **parent,
+            "start": 0.0, "end": 0.0, "speakers": [], "content": summary_text,
+            "contentFi": summary_text if fi else None, **parent,
         }]
         for c in chunks:
             docs.append({
                 "id": search_key(c["id"]), "recordingId": rid, "kind": "chunk", "chunkIndex": c["index"],
                 "start": float(c["start"]), "end": float(c["end"]), "speakers": c.get("speakers") or [],
-                "content": c["text"], **parent,
+                "content": c["text"], "contentFi": c["text"] if fi else None, **parent,
             })
         texts = [d["content"] if d["kind"] == "summary" else f"{doc.get('title') or ''}\n{d['content']}" for d in docs]
         for d, vec in zip(docs, self._embed(rid, texts), strict=True):

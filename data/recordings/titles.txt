@@ -1,5 +1,4 @@
 🤖 Zure AI Minicode: Google NotebookLM and DeepSeek (run locally)
-🤖 Zure AI Minicode: Google NotebookLM and DeepSeek (run locally)
 101 to Microsoft Purview
 Minicode: Azure ML Web Services
 ADHD & (work)life
@@ -56,7 +55,6 @@ Minicode: Azure OpenAI FAUG + Hackday talks & demos recap
 Minicode: Building a developer AI platform
 Minicode: Digital Twin demo with Microsoft Fabric RTI
 Minicode: Fabcon Europe 2026 highlights
-Minicode: From IDE to Agents – how AI changed my work as an architect
 Minicode: From IDE to Agents – how AI changed my work as an architect
 Minicode: Going fast?
 Minicode: Hill climbing UIs and more
@@ -121,9 +119,6 @@ MiniHR: Psychological recovery from work
 MiniHR: stress & burnout
 Minirant: Working with the uninitiated
 Minitraining: DevSecOps security safetyguards in continuous integration (disobey workshop test run)
-Minitraining: DevSecOps security safetyguards in continuous integration (disobey workshop test run)
-Minitraining: DevSecOps security safetyguards in continuous integration (disobey workshop test run)
-Minitraining: DevSecOps security safetyguards in continuous integration (disobey workshop test run)
 POC Intro - Digita BTS Site locator
 Project Intro - Energinet CCoE
 Project Intro - Valmet VDL platform
@@ -142,11 +137,9 @@ What the hell is Zero Knowledge technology - Lauri Peltonen
 Wheels in Motion: Leveraging Python Wheels in Fabric
 Zure AI minicode: Windsurf
 Minicode: ZureOps Networking
-Minicode: Azure ML Web Services
 PowerPoint Presentation
 Minicode: Assets
 Minicode: Exports
-Minicode: AI dev from scratch - Case example: How to get started and geared up to contribute to Zure Tooling
 Minicode: AI dev from scratch - Case example: How to get started and geared up to contribute to Zure Tooling
 (Optional) [Minicode]\_ Outbox pattern in ASP.NET Core application with CAP-20210827_100114
 Application Insights Custom Event & Metrics + end-to-end monitoring case
@@ -169,9 +162,7 @@ Minicode - Lauri Lehman - 2018-12-14 - Text Analysis
 Minicode - Material UI
 Minicode Modular Bicep in Energinet, everything as code 1/2
 Minicode: Azure Batch
-Minicode: Azure ML Web Services
 Minicode: Azure Policies and Zure PlatformOps
-Minicode: Case Seure - User research and feedback to drive mobile development
 Minicode\_ Data Vault 2.0 intro
 Minicode: Databases under the hood
 Minicode: DevOps related updates to Zure Template 03.06.2022
@@ -190,7 +181,6 @@ Minicode: Recruitment process at Zure
 Minicode: SLO Monitoring in Seure
 Minicode: Summary of AAD Developer Training
 Minicode: Synapse analytics for developers
-Minicode: User Research For All
 Minicode: ZDP - Zure Data Platform
 Minicode: Zure Template updates 09/2021
 Procedures as Data

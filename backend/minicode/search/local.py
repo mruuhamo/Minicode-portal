@@ -10,6 +10,7 @@ import math
 import re
 import threading
 from collections import Counter
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -18,9 +19,40 @@ from minicode.search.backend import Hit, IndexNotFound, SearchRequest, SearchRes
 from minicode.storage import atomic_replace
 
 FIELD_WEIGHTS = {"title": 3.0, "keywords": 2.0, "topics": 1.5, "summary": 1.5, "speakers": 1.0, "content": 1.0,
-                 "presenter": 2.0, "rawTitle": 1.0}
+                 "presenter": 2.0, "rawTitle": 1.0, "titleFi": 3.0, "summaryFi": 1.5, "contentFi": 1.0}
 RRF_K = 60
 WORD_RE = re.compile(r"[\wäöåÄÖÅ]+")
+
+# Rough stand-in for the `fi.microsoft` analyzer: fold ä/ö/å, strip one common case/plural ending,
+# then a stem vowel (putki/putkessa -> putk), then the usual prefix truncation. Not a real Finnish
+# stemmer (no consonant gradation), but inflected queries find inflected transcript words.
+_FI_FOLD = str.maketrans("äöå", "aoa")
+_FI_SUFFIXES = sorted(
+    ("issa", "illa", "ista", "ilta", "ille", "iksi", "ineen", "iden", "ssa", "sta", "lla", "lta", "lle", "ksi", "tta",
+     "seen", "hin", "jen", "ien", "den", "ten", "na", "ta", "ja", "ia", "t", "n"),
+    key=len, reverse=True,
+)
+_FI_VOWELS = "aeiouy"
+FI_PREFIX = "fi:"
+
+
+def fi_stem(token: str) -> str:
+    t = token.lower().translate(_FI_FOLD)
+    for suffix in _FI_SUFFIXES:
+        if t.endswith(suffix) and len(t) - len(suffix) >= 3:
+            t = t[: -len(suffix)]
+            break
+    if len(t) > 3 and t[-1] in _FI_VOWELS:
+        t = t[:-1]
+    return stem(t)
+
+
+def fi_tokenize(text: str) -> list[str]:
+    return [fi_stem(t) for t in WORD_RE.findall(text.lower()) if len(t) > 1]
+
+
+def _is_finnish(field: dict[str, Any]) -> bool:
+    return str(field.get("analyzer") or "").startswith("fi.")
 
 
 def _text(value: Any) -> str:
@@ -29,11 +61,12 @@ def _text(value: Any) -> str:
     return "" if value is None else str(value)
 
 
-def highlight(text: str, query_stems: set[str], fragment_chars: int = 220, max_fragments: int = 2) -> list[str]:
+def highlight(text: str, query_stems: set[str], fragment_chars: int = 220, max_fragments: int = 2,
+              stemmer: Callable[[str], str] = stem) -> list[str]:
     """Return fragments around matching words with matches wrapped in <em></em>."""
     if not text or not query_stems:
         return []
-    matches = [m for m in WORD_RE.finditer(text) if stem(m.group().lower()) in query_stems]
+    matches = [m for m in WORD_RE.finditer(text) if stemmer(m.group().lower()) in query_stems]
     fragments: list[str] = []
     used_until = -1
     for m in matches:
@@ -45,7 +78,7 @@ def highlight(text: str, query_stems: set[str], fragment_chars: int = 220, max_f
         if end < len(text) and (space := text.rfind(" ", m.end(), end)) > 0:
             end = space
         frag = text[start:end]
-        frag = WORD_RE.sub(lambda w: f"<em>{w.group()}</em>" if stem(w.group().lower()) in query_stems else w.group(), frag)
+        frag = WORD_RE.sub(lambda w: f"<em>{w.group()}</em>" if stemmer(w.group().lower()) in query_stems else w.group(), frag)
         fragments.append(("…" if start > 0 else "") + frag.strip() + ("…" if end < len(text) else ""))
         used_until = end
         if len(fragments) >= max_fragments:
@@ -134,14 +167,16 @@ class LocalSearchBackend:
         definition = self._require(index)
         fields = definition["fields"]
         searchable = [f["name"] for f in fields if f.get("searchable") and f["type"] != "Collection(Edm.Single)"]
+        finnish = {f["name"] for f in fields if _is_finnish(f)}
         vector_field = next((f["name"] for f in fields if f["type"] == "Collection(Edm.Single)"), None)
         candidates = [d for d in self.docs[index].values() if request.filters.matches(d)]
 
         text = (request.text or "").strip()
         query_terms = tokenize(text) if text and text != "*" else []
+        fi_terms = [FI_PREFIX + t for t in fi_tokenize(text)] if query_terms and finnish else []
         ranked_lists: list[list[tuple[str, float]]] = []
         if query_terms:
-            ranked_lists.append(self._bm25(candidates, searchable, query_terms))
+            ranked_lists.append(self._bm25(candidates, searchable, query_terms + fi_terms, finnish))
         if request.vector is not None and vector_field:
             sims = [(d["id"], cosine(request.vector, d[vector_field])) for d in candidates if d.get(vector_field)]
             sims = [s for s in sorted(sims, key=lambda s: -s[1]) if s[1] > 0.05][: request.vector_k]
@@ -168,17 +203,21 @@ class LocalSearchBackend:
 
         facets = self._facets([d for d, _ in matched], request.facets, request.facet_count)
         stems = set(query_terms)
+        fi_stems = {t.removeprefix(FI_PREFIX) for t in fi_terms}
         hits = []
         for doc, score in matched[request.skip : request.skip + request.top]:
             public = self._public(index, doc)
             if request.select:
                 public = {k: v for k, v in public.items() if k in request.select or k == "id"}
-            hl = {f: frags for f in request.highlight if (frags := highlight(_text(doc.get(f)), stems))}
+            hl = {f: frags for f in request.highlight
+                  if (frags := highlight(_text(doc.get(f)), fi_stems, stemmer=fi_stem) if f in finnish
+                      else highlight(_text(doc.get(f)), stems))}
             hits.append(Hit(public, score, hl, reranker_score=None))
         return SearchResponse(hits, facets, count=len(matched))
 
     @staticmethod
-    def _bm25(docs: list[dict[str, Any]], fields: list[str], terms: list[str], k1: float = 1.2, b: float = 0.75):
+    def _bm25(docs: list[dict[str, Any]], fields: list[str], terms: list[str], finnish: set[str] = frozenset(),
+              k1: float = 1.2, b: float = 0.75):
         if not docs:
             return []
         tokenized = []
@@ -186,7 +225,7 @@ class LocalSearchBackend:
             tf: Counter[str] = Counter()
             length = 0.0
             for f in fields:
-                toks = tokenize(_text(d.get(f)))
+                toks = [FI_PREFIX + t for t in fi_tokenize(_text(d.get(f)))] if f in finnish else tokenize(_text(d.get(f)))
                 w = FIELD_WEIGHTS.get(f, 1.0)
                 for t in toks:
                     tf[t] += w

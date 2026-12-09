@@ -177,7 +177,7 @@ class SearchService:
         if not q or q == "*":
             return {"query": q, **self.list_minicodes(filters, top, skip)}
         vector = self.embedder.embed([q])[0]
-        req = SearchRequest(text=q, vector=vector, filters=filters, top=CANDIDATES, highlight=["content"],
+        req = SearchRequest(text=q, vector=vector, filters=filters, top=CANDIDATES, highlight=["content", "contentFi"],
                             semantic=self.semantic, vector_k=50)
         resp = self.backend.search(self.chunks_name, req)
         groups: dict[str, dict[str, Any]] = {}
@@ -196,7 +196,7 @@ class SearchService:
                 g["matchedSummary"] = True
                 continue
             if len(g["hits"]) < hits_per_recording:
-                highlights = hit.highlights.get("content") or []
+                highlights = hit.highlights.get("contentFi") or hit.highlights.get("content") or []
                 g["hits"].append({
                     "chunkId": d["id"], "start": d["start"], "end": d["end"], "startLabel": mmss(d["start"]),
                     "speakers": d.get("speakers") or [], "highlights": highlights,

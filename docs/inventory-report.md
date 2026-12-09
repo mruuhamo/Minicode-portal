@@ -7,16 +7,16 @@
 
 | Metric | Value |
 |---|---|
-| Recordings (rows) | 227 |
-| Unique titles | 218 |
-| Exact duplicate titles | 6 titles, 9 extra copies |
-| Near-duplicate groups (same normalized title) | 8 |
-| With transcript (SIMULATED) | 136 |
-| Without transcript - needs Azure AI Speech (SIMULATED) | 91 |
-| Available (SIMULATED) | 210 |
-| Expired (SIMULATED) | 12 |
-| Deleted (SIMULATED) | 5 |
-| Titles with at least one quality issue | 92 (40 %) |
+| Recordings (rows) | 217 |
+| Unique titles | 217 |
+| Exact duplicate titles | 0 titles, 0 extra copies |
+| Near-duplicate groups (same normalized title) | 7 |
+| With transcript (SIMULATED) | 133 |
+| Without transcript - needs Azure AI Speech (SIMULATED) | 84 |
+| Available (SIMULATED) | 208 |
+| Expired (SIMULATED) | 8 |
+| Deleted (SIMULATED) | 1 |
+| Titles with at least one quality issue | 91 (41 %) |
 
 ## Scope warning: dates
 
@@ -33,7 +33,7 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 | 2025 | 4 |
 | 2026 | 2 |
 
-203 recordings have no date hint at all.
+193 recordings have no date hint at all.
 
 ## Title quality issues
 
@@ -42,13 +42,13 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 | `TIMESTAMP_SUFFIX` | 8 | Recording-tool timestamp in title (e.g. '-20221221_11331', '- Friday, 14 December 2018 14.03.11') |
 | `DATE_IN_TITLE` | 7 | Other date in title (e.g. '17.12.2018', '09/2021', '2018-12-14') |
 | `ESCAPED_CHARS` | 9 | SharePoint-escaped characters ('\_' where ':' was) |
-| `PREFIX_VARIANT` | 33 | Non-canonical Minicode prefix (MiniCode, Mini-Code, Minikode, 'Minicode -', '[Minicode]', ...) |
+| `PREFIX_VARIANT` | 32 | Non-canonical Minicode prefix (MiniCode, Mini-Code, Minikode, 'Minicode -', '[Minicode]', ...) |
 | `MISSING_SERIES_PREFIX` | 39 | No series prefix (Minicode / Project Intro / Training / AI Series / MiniHR ...) |
 | `FINNISH` | 7 | Finnish title or Finnish words (catalogue language is English) |
 | `NON_RECORDING` | 5 | Generic or non-minicode item (e.g. 'PowerPoint Presentation', 'Assets') |
 | `PRESENTER_IN_TITLE` | 9 | Presenter name embedded in title (should be metadata) |
 | `PART_NUMBERING` | 13 | Inconsistent part numbering (pt. 2, 1/2, Part II, part 2/2) |
-| `EMOJI` | 3 | Emoji in title |
+| `EMOJI` | 2 | Emoji in title |
 | `WHITESPACE` | 5 | Double or leading/trailing whitespace |
 | `ALL_CAPS` | 2 | SHOUTING words in title |
 
@@ -91,9 +91,8 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 
 </details>
 
-<details><summary><code>PREFIX_VARIANT</code> (33)</summary>
+<details><summary><code>PREFIX_VARIANT</code> (32)</summary>
 
-- `🤖 Zure AI Minicode: Google NotebookLM and DeepSeek (run locally)` -> Minicode: Google NotebookLM and DeepSeek (run locally)
 - `🤖 Zure AI Minicode: Google NotebookLM and DeepSeek (run locally)` -> Minicode: Google NotebookLM and DeepSeek (run locally)
 - `DeepData minicode: Transformer architecture` -> Minicode: Transformer architecture
 - `Minicode:  Designing and Implementing a Feature Using OpenSpec` -> Minicode: Designing and Implementing a Feature Using OpenSpec
@@ -227,9 +226,8 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 
 </details>
 
-<details><summary><code>EMOJI</code> (3)</summary>
+<details><summary><code>EMOJI</code> (2)</summary>
 
-- `🤖 Zure AI Minicode: Google NotebookLM and DeepSeek (run locally)` -> Minicode: Google NotebookLM and DeepSeek (run locally)
 - `🤖 Zure AI Minicode: Google NotebookLM and DeepSeek (run locally)` -> Minicode: Google NotebookLM and DeepSeek (run locally)
 - `Minicode: Let's talk about HTMX! 🔥` -> Minicode: Let's talk about HTMX!
 
@@ -256,18 +254,12 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 
 ### Exact duplicates
 
-- 2x `Minicode: AI dev from scratch - Case example: How to get started and geared up to contribute to Zure Tooling`
-- 3x `Minicode: Azure ML Web Services`
-- 2x `Minicode: Case Seure - User research and feedback to drive mobile development`
-- 2x `Minicode: From IDE to Agents – how AI changed my work as an architect`
-- 4x `Minitraining: DevSecOps security safetyguards in continuous integration (disobey workshop test run)`
-- 2x `🤖 Zure AI Minicode: Google NotebookLM and DeepSeek (run locally)`
+None.
 
 ### Near duplicates (same normalized title, different raw title)
 
 - `Minicode: CD for SQL databases` / `CD for SQL databases`
 - `Minicode: The making of Zpeedy - part 2: product development` / `The making of Zpeedy - part 2: product development`
-- `Minicode: User Research for All` / `Minicode: User Research For All`
 - `Minicode: DevOps related updates to Zure Template` / `Minicode: DevOps related updates to Zure Template 03.06.2022`
 - `Minicode: Experiences from Energinet, everything as code, part 2` / `Minicode\_ Experiences from Energinet, everything as code, part 2/2`
 - `Minicode: Profile photo manipulation with Affinity Photo` / `Minicode\_ Profile photo manipulation with Affinity Photo-20220621_140008-Meeting Recording`
@@ -278,8 +270,8 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 
 | Series | Recordings |
 |---|---|
-| minicode | 198 |
-| training | 12 |
+| minicode | 191 |
+| training | 9 |
 | project-intro | 9 |
 | ai-series | 4 |
 | people | 4 |
@@ -290,19 +282,19 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 
 | Topic | Label | Recordings |
 |---|---|---|
-| `azure-platform` | Azure platform & cloud infrastructure | 50 |
-| `ai-genai` | AI, GenAI & machine learning | 45 |
-| `devops-iac` | DevOps, CI/CD & infrastructure as code | 35 |
+| `azure-platform` | Azure platform & cloud infrastructure | 48 |
+| `ai-genai` | AI, GenAI & machine learning | 40 |
+| `devops-iac` | DevOps, CI/CD & infrastructure as code | 32 |
 | `data-analytics` | Data, analytics & Microsoft Fabric | 31 |
-| `software-engineering` | Software engineering & architecture | 31 |
-| `security-identity` | Security, identity & compliance | 30 |
-| `customer-projects` | Customer projects & project intros | 27 |
-| `ways-of-working` | Agile, product & ways of working | 26 |
-| `internal-tooling` | Zure internal tooling & templates | 24 |
+| `software-engineering` | Software engineering & architecture | 30 |
+| `security-identity` | Security, identity & compliance | 27 |
+| `customer-projects` | Customer projects & project intros | 26 |
+| `ways-of-working` | Agile, product & ways of working | 23 |
+| `internal-tooling` | Zure internal tooling & templates | 23 |
 | `integration-api` | Integration, messaging & APIs | 21 |
-| `conferences-events` | Conferences & community events | 17 |
-| `testing-qa` | Testing & quality assurance | 15 |
-| `ux-design` | UX, design & accessibility | 15 |
+| `conferences-events` | Conferences & community events | 14 |
+| `ux-design` | UX, design & accessibility | 13 |
+| `testing-qa` | Testing & quality assurance | 12 |
 | `people-culture` | People, HR & culture | 10 |
 | `iot-location` | IoT, location & digital twins | 6 |
 | `monitoring-operations` | Monitoring, observability & operations | 6 |
@@ -310,9 +302,9 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 
 | Content type | Recordings |
 |---|---|
-| `knowledge-share` | 160 |
-| `case-study` | 23 |
-| `training` | 17 |
+| `knowledge-share` | 155 |
+| `case-study` | 21 |
+| `training` | 14 |
 | `conference-recap` | 13 |
 | `project-intro` | 9 |
 | `demo` | 5 |
@@ -320,8 +312,8 @@ The export contains **no recording dates**. The project scope is *the last 1 yea
 | Level | Source | Recordings |
 |---|---|---|
 | 100 | explicit | 1 |
-| 100 | keyword | 31 |
-| 200 | default | 186 |
+| 100 | keyword | 29 |
+| 200 | default | 178 |
 | 200 | keyword | 1 |
 | 300 | explicit | 1 |
 | 300 | keyword | 6 |
