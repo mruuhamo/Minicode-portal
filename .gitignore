@@ -22,6 +22,10 @@ dist/
 # Generated inventory output
 out/
 
+# Real recordings, audio and transcripts for local Whisper runs (internal data - never commit)
+local/
+frontend/public/local-media/
+
 # OS / editors
 .DS_Store
 Thumbs.db

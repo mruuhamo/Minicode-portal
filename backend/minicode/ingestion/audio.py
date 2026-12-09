@@ -13,6 +13,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 from typing import Protocol
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 import httpx
 
@@ -80,3 +82,23 @@ class DownloadAudioExtractor:
             r = http.get(source_url)
             r.raise_for_status()
             return r.content
+
+
+def file_url_to_path(url: str) -> Path:
+    return Path(url2pathname(urlsplit(url).path))
+
+
+class LocalAudioExtractor:
+    """Mock mode: real local videos (file:// download URLs) go through ffmpeg; mock media is downloaded as-is."""
+
+    def __init__(self, transport: httpx.BaseTransport | None = None, ffmpeg: FfmpegAudioExtractor | None = None) -> None:
+        self.download = DownloadAudioExtractor(transport)
+        self.ffmpeg = ffmpeg or FfmpegAudioExtractor()
+
+    def extract(self, source_url: str) -> bytes:
+        if not source_url.startswith("file:"):
+            return self.download.extract(source_url)
+        path = file_url_to_path(source_url)
+        if self.ffmpeg.ffmpeg:
+            return self.ffmpeg.extract(str(path))
+        return path.read_bytes()

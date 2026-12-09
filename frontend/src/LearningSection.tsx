@@ -14,6 +14,7 @@ import { LearningContext, type DevRole, type LearningContextValue } from "./cont
 import { DetailPage } from "./pages/DetailPage";
 import { ListingPage } from "./pages/ListingPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { demoVideoFor } from "./player/demoVideo";
 import type { PlayerMode, PlayerOptions } from "./player/types";
 import { safeTelemetry, type TelemetryHandler } from "./telemetry";
 import "./styles.css";
@@ -34,7 +35,10 @@ export interface LearningSectionProps {
   getAccessToken?: TokenProvider;
   /** Video player selection, or full player options (custom component, HTML5 source). Default `auto`. */
   player?: PlayerMode | PlayerOptions;
-  /** HTML5 video used for every minicode when the Stream embed isn't available (local demo with mock data). */
+  /**
+   * HTML5 video used when the Stream embed isn't available (local demo with mock data).
+   * An `{id}` placeholder is replaced with the minicode id, e.g. `/local-media/{id}.mp4`.
+   */
   demoVideoUrl?: string;
   /** Pilot feedback form (e.g. Microsoft Forms). Shows a "Give feedback" button when set. */
   feedbackUrl?: string;
@@ -107,7 +111,7 @@ export function LearningSection({
       devRoles: devRoleToggle ? () => (devRole === "reader" ? "none" : undefined) : undefined,
     });
     const options: PlayerOptions = typeof player === "string" ? { mode: player } : player;
-    const playerOptions: PlayerOptions = demoVideoUrl && !options.videoUrl ? { ...options, videoUrl: () => demoVideoUrl } : options;
+    const playerOptions: PlayerOptions = demoVideoUrl && !options.videoUrl ? { ...options, videoUrl: (m) => demoVideoFor(demoVideoUrl, m.id) } : options;
     return {
       api,
       root: inRouter ? normalizeBase(basePath) : "",

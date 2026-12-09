@@ -1,0 +1,5 @@
+# Optional: real local transcription for the Speech fake (python -m minicode.speechfake --engine whisper).
+# Dev machines only - not installed by CI or the Functions package. See docs/local-speech.md.
+faster-whisper==1.2.1
+# PyAV 16+ removed av.open(metadata_errors=...), which faster-whisper 1.2.1 still passes ("Failed to decode audio").
+av==15.1.0

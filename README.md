@@ -93,6 +93,7 @@ az deployment sub what-if -l swedencentral -f infra\main.bicep -p infra\env\dev.
 ## Week 2 deliverables
 
 - [Ingestion & transcripts](docs/week2-ingestion.md): design, blob layout, state machine, local run, switching to real Graph/Speech, open questions
+- [Local Speech](docs/local-speech.md): a local fake of the Azure Speech batch API (canned results, or real transcription with Whisper)
 
 ## Week 3 deliverables
 

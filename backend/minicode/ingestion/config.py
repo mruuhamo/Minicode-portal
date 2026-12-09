@@ -7,16 +7,19 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
-from minicode.ingestion.audio import AudioExtractor, DownloadAudioExtractor, FfmpegAudioExtractor
+from minicode.ingestion.audio import AudioExtractor, FfmpegAudioExtractor, LocalAudioExtractor
 from minicode.ingestion.fakes import SPEECH_ENDPOINT, MockCloud
 from minicode.ingestion.graph import GraphClient, GraphRecordingSource
-from minicode.ingestion.http import StaticTokenProvider
+from minicode.ingestion.http import StaticTokenProvider, TokenProvider
 from minicode.ingestion.notifications import SubscriptionManager
 from minicode.ingestion.pipeline import IngestionPipeline, PipelineConfig
 from minicode.ingestion.speech import SpeechBatchClient, SpeechOptions
 from minicode.paths import REPO_ROOT
 from minicode.storage import AzureBlobStore, BlobStore, LocalBlobStore
+
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
 
 @dataclass
@@ -35,6 +38,7 @@ class Settings:
     lookback_days: int = 365
     notification_url: str = ""  # public https URL of the graph/notifications webhook (incl. ?code=<function key>)
     client_state: str = ""  # shared secret echoed by Graph in every notification (Key Vault reference in Azure)
+    local_recordings: Path | None = None  # mock only: JSON manifest of real local video files added to the mock folder
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
         env = os.environ if env is None else env
@@ -57,6 +61,7 @@ class Settings:
             lookback_days=int(env.get("BACKFILL_LOOKBACK_DAYS", default.lookback_days)),
             notification_url=env.get("GRAPH_NOTIFICATION_URL", ""),
             client_state=env.get("GRAPH_CLIENT_STATE", ""),
+            local_recordings=Path(env["MINICODE_LOCAL_RECORDINGS"]) if env.get("MINICODE_LOCAL_RECORDINGS") else None,
         )
 
 
@@ -68,6 +73,13 @@ def build_store(s: Settings) -> BlobStore:
     if s.storage == "local":
         return LocalBlobStore(s.local_root)
     raise ValueError(f"unknown MINICODE_STORAGE {s.storage!r}")
+
+
+def speech_tokens(endpoint: str) -> TokenProvider | None:
+    """The local Speech fake ignores auth, so a localhost endpoint gets a static token instead of azure-identity."""
+    if urlsplit(endpoint).hostname in LOCAL_HOSTS:
+        return StaticTokenProvider("local-speech-fake")
+    return None  # SpeechBatchClient default: Entra ID via azure-identity
 
 
 def build_pipeline(
@@ -87,16 +99,19 @@ def build_pipeline(
     speech: SpeechBatchClient | None = None
 
     if s.source == "mock":
-        cloud = cloud or MockCloud(now=clock())
+        cloud = cloud or MockCloud(now=clock(), local_manifest=s.local_recordings)
         client = GraphClient(StaticTokenProvider(), transport=cloud.transport, sleep=lambda _: None)
         source = GraphRecordingSource(cloud.site_id, folder_path=cloud.folder, client=client)
         if s.speech != "off":
-            speech = SpeechBatchClient(SPEECH_ENDPOINT, StaticTokenProvider(), transport=cloud.transport, options=options)
-            audio = audio or DownloadAudioExtractor(cloud.transport)
+            if s.ai_endpoint:  # e.g. the local Speech fake: python -m minicode.speechfake
+                speech = SpeechBatchClient(s.ai_endpoint, speech_tokens(s.ai_endpoint), options=options)
+            else:
+                speech = SpeechBatchClient(SPEECH_ENDPOINT, StaticTokenProvider(), transport=cloud.transport, options=options)
+            audio = audio or LocalAudioExtractor(cloud.transport)
     elif s.source == "graph":
         source = GraphRecordingSource(s.site_id, drive_id=s.drive_id, folder_path=s.folder)
         if s.speech == "azure" or (s.speech == "auto" and s.ai_endpoint):
-            speech = SpeechBatchClient(s.ai_endpoint, options=options)
+            speech = SpeechBatchClient(s.ai_endpoint, speech_tokens(s.ai_endpoint), options=options)
             audio = audio or FfmpegAudioExtractor()
     else:
         raise ValueError(f"unknown MINICODE_SOURCE {s.source!r}")

@@ -129,6 +129,8 @@ All of these are set by `infra/main.bicep`.
 4. **ffmpeg**: `imageio-ffmpeg` ships a static ffmpeg binary in the deployment package (≈30 MB). On the Function host, `find_ffmpeg()` uses `PATH` first, then that binary.
 5. Set `MINICODE_SOURCE=graph` (Bicep does this when `minicodeSiteId` is non-empty) and run `POST /api/manage/ingest?mode=backfill` once. The hourly timer then keeps the content in sync.
 
+Before there is Azure access, the Speech client can run against a local fake of the batch transcription API, with canned results or real local Whisper transcription. See [local-speech.md](local-speech.md).
+
 ## Tests
 
 | File | Covers |
@@ -137,6 +139,7 @@ All of these are set by `infra/main.bicep`.
 | `test_chunking.py` | token/time bounds, overlap, speaker prefixes, long-cue splitting, ids |
 | `test_graph.py` | Graph client against the fake cloud: paging, recursion, sidecar VTT, 429 retry, delta (new/changed/deleted/late VTT/out-of-folder), 410 |
 | `test_speech.py` | batch request shape, submit/poll/result/delete, failed jobs, real ffmpeg extraction (skipped without ffmpeg) |
+| `test_speechfake.py` | the unchanged Speech client over HTTP against the local Speech fake: full loop, failed and slow jobs, validation, pipeline run, local recordings manifest, Whisper result mapping |
 | `test_storage.py` | local blob store, SAS/URL behaviour |
 | `test_pipeline.py` | end-to-end backfill, idempotent rerun, force, async Speech completion, failures + attempt cap, timeouts, window, incremental, expired cursor, crash/resume |
 | `test_function_app.py` | `/api/manage/ingest` handler against mocks |
@@ -147,7 +150,7 @@ All of these are set by `infra/main.bicep`.
   - `GET /drives/{d}/items/{id}?$expand=listItem` and the media/transcript facets;
   - if needed, add a second transcript adapter.
   Until then, recordings without a sidecar VTT go to Speech, which costs more but works.
-- **Speech API details.** Diarization (`diarization.enabled` + `maxSpeakers`) combined with language identification on `2024-11-15` is unverified. Check it with a real request; if the combination is rejected, fall back to a fixed `fi-FI` locale.
+- **Speech API details.** Diarization (`diarization.enabled` + `maxSpeakers`) combined with language identification on `2024-11-15` is unverified. Check it with a real request; if the combination is rejected, fall back to a fixed `fi-FI` locale. The [local Speech fake](local-speech.md) exercises the client's HTTP loop, but it follows the docs and is not proof of the real API.
 - **Long recordings in Functions.** Extracting audio from a 1–2 h, 1 GB video on Flex Consumption may approach timeouts or disk limits. Measure on a real file; alternatives are streaming the download URL straight into ffmpeg (already supported) or a Container Apps job.
 - **Expired / deleted recordings.** Deletions are handled via delta. Teams' automatic recording **expiration** moves files to the recycle bin, so they show up as deletions. "Expiring soon" detection is implemented, see [Recording expiry](#recording-expiry).
 

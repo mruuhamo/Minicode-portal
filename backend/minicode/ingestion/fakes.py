@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import subprocess
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -69,6 +70,8 @@ class MockCloud:
     throttle_next: int = 0  # next N Graph requests get 429 + Retry-After
     # Called on subscription create with a validationToken; returns (status, body) like the real webhook would.
     webhook: Callable[[str], tuple[int, str]] | None = None
+    # Dev only: JSON manifest of real local video files that appear in the mock Recordings folder (gitignored local/).
+    local_manifest: Path | None = None
 
     def __post_init__(self) -> None:
         spec = json.loads((self.samples_dir / "recordings.json").read_text(encoding="utf-8"))
@@ -87,6 +90,10 @@ class MockCloud:
         self._ensure_folder(self.folder)
         for entry in spec["items"]:
             self.add_recording(entry)
+        if self.local_manifest is not None:
+            manifest = json.loads(self.local_manifest.read_text(encoding="utf-8"))
+            for entry in manifest.get("recordings", []):
+                self.add_local_recording(entry, self.local_manifest.parent)
         self.version = 0  # initial content is "before" any delta token
         for item in self.items.values():
             item["_version"] = 0
@@ -160,6 +167,42 @@ class MockCloud:
             self.add_transcript(item_id, vtt)
         if entry.get("speech"):
             self.speech_scripts[item_id] = self.samples_dir / "speech" / entry["speech"]
+        return self.items[item_id]
+
+    def add_local_recording(self, entry: dict[str, Any], base_dir: Path = Path(".")) -> dict[str, Any]:
+        """A real video file on disk as a Teams recording: its downloadUrl is a file:// URL (never read into memory).
+
+        entry: {"file": path, "organizer"?, "email"?, "created"? (ISO; default from the Teams file name, else mtime),
+        "duration_min"?, "expires_in_days"?}. The id depends on the file name only, so reruns are idempotent.
+        """
+        path = Path(entry["file"])
+        path = path if path.is_absolute() else (base_dir / path)
+        if not path.is_file():
+            raise FileNotFoundError(f"local recording not found: {path}")
+        if entry.get("created"):
+            created = datetime.fromisoformat(entry["created"])
+            created = created if created.tzinfo else created.replace(tzinfo=UTC)
+        elif m := re.search(r"-(\d{8}_\d{6})-Meeting Recording", path.stem):
+            created = datetime.strptime(m.group(1), "%Y%m%d_%H%M%S").replace(tzinfo=UTC)
+        else:
+            created = datetime.fromtimestamp(path.stat().st_mtime, UTC)
+        email = entry.get("email", "local.recording@contoso.com")
+        user = {"displayName": entry.get("organizer", "Local recording"), "email": email, "id": self.make_id(email)}
+        item_id = self.make_id(f"local:{path.name}")
+        item: dict[str, Any] = {
+            "name": path.name,
+            "createdDateTime": _iso(created),
+            "lastModifiedDateTime": _iso(created + timedelta(minutes=5)),
+            "createdBy": {"user": user},
+            "size": path.stat().st_size,
+            "file": {"mimeType": VIDEO_MIME},
+            "_download_url": path.resolve().as_uri(),
+        }
+        duration_ms = int(entry["duration_min"] * 60_000) if entry.get("duration_min") else _probe_duration_ms(path)
+        item["video"] = {"duration": duration_ms or 0, "width": 1920, "height": 1080}
+        if entry.get("expires_in_days") is not None:
+            item["_expires"] = _iso(self.now.replace(microsecond=0) + timedelta(days=entry["expires_in_days"]))
+        self._put(item_id, item, self.folder)
         return self.items[item_id]
 
     def add_transcript(self, video_id: str, vtt: bytes) -> dict[str, Any]:
@@ -243,7 +286,8 @@ class MockCloud:
             item = self.items.get(m.group(1))
             if not item or "deleted" in item:
                 return _error(404, "itemNotFound")
-            body = {**self._public(item, params.get("$expand")), "@microsoft.graph.downloadUrl": f"{DOWNLOAD_BASE}/{item['id']}"}
+            body = {**self._public(item, params.get("$expand")),
+                    "@microsoft.graph.downloadUrl": item.get("_download_url") or f"{DOWNLOAD_BASE}/{item['id']}"}
             return _json(body)
         if re.fullmatch(rf"/drives/{d}/root/delta", path):
             return self._delta(params.get("token"))
@@ -382,6 +426,18 @@ class MockCloud:
         script = self.speech_scripts.get(recording_id)
         text = script.read_text(encoding="utf-8") if script else "1|This recording has no sample script."
         return _json(speech_result_from_script(text, job.content_urls[0], job.locale))
+
+
+def _probe_duration_ms(path: Path) -> int | None:
+    """Video duration from ffmpeg's header dump (None when ffmpeg isn't available)."""
+    from minicode.ingestion.audio import find_ffmpeg
+
+    exe = find_ffmpeg()
+    if not exe:
+        return None
+    proc = subprocess.run([exe, "-hide_banner", "-i", str(path)], capture_output=True, timeout=60, check=False)
+    m = re.search(rb"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", proc.stderr)
+    return int((int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3))) * 1000) if m else None
 
 
 def speech_result_from_script(script: str, source: str = "", default_locale: str = "en-US") -> dict[str, Any]:

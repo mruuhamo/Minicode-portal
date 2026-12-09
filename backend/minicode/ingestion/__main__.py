@@ -61,7 +61,10 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(dict(stages), indent=2))
         return 0
 
-    poll = args.poll_interval if s.source == "graph" else 0.0
+    # The in-process mock Speech finishes instantly; a real endpoint (Azure or the local fake) needs real polling.
+    poll = args.poll_interval if s.source == "graph" or s.ai_endpoint else 0.0
+    if s.ai_endpoint and s.source != "graph":
+        poll = min(poll, 5.0)
     config = PipelineConfig(force=args.force, wait_for_speech=args.wait, poll_interval=poll)
     if args.command in ("subscribe", "unsubscribe", "notify-demo"):
         return _notifications(args.command, s, config)
