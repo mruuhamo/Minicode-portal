@@ -26,10 +26,15 @@ recordings/<id>.json     (retry with errors, taxonomy only)      + embeddings (c
 
 ### Enrichment output
 
-The fields are normalized `title` (following the [naming convention](naming-convention.md)), `summary` (2-4 sentences),
+The fields are normalized `title` (following the [naming convention](naming-convention.md)), `summary` (one English
+paragraph of 4-6 sentences about what the recording covers and what the viewer learns, with no transcript quotes or small
+talk; 250-1500 characters, and `[mm:ss]` timestamps are rejected), `takeaways` (3-5 key takeaways, one sentence each),
 `presenter`, `date`, `topics` (1-4 tags from [taxonomy.yaml](../data/taxonomy/taxonomy.yaml), primary first), `contentType`,
 `level` (100-400), `keywords`, `language` and `confidence`. Low confidence (< 0.5), a retry or a fallback all set
-`needsReview`.
+`needsReview`. Prompt version `2026-12-v2` introduced the paragraph + takeaways format; bumping the prompt version
+re-enriches every recording on the next run. The deterministic mock LLM writes a neutral templated summary and takeaways
+from the title, topics, content type, level and keywords; it never copies transcript text. Takeaways are included in the
+`summary` search document's text, so they are searchable.
 
 Each catalogue document keeps four layers:
 
@@ -72,7 +77,7 @@ All routes sit under `/api`. Every route needs a valid Entra access token for th
 | `GET /api/search?q=&tags=&presenter=&from=&to=&top=&skip=` | Hybrid search with facets and highlighted chunk hits with timestamps |
 | `GET /api/taxonomy` | Tag lists for the UI filters |
 | `GET /api/manage/minicodes/{id}` | Admin view: raw title, LLM output, overrides, audit |
-| `PATCH /api/manage/minicodes/{id}` | Correct `title`, `summary`, `presenter`, `date`, `topics`, `keywords`, `contentType`, `level` or `hidden`. The change is validated against the taxonomy, audited and pushed to the index without re-embedding. |
+| `PATCH /api/manage/minicodes/{id}` | Correct `title`, `summary`, `takeaways` (list of 1-8 strings), `presenter`, `date`, `topics`, `keywords`, `contentType`, `level` or `hidden`. The change is validated against the taxonomy, audited and pushed to the index without re-embedding. |
 | `POST /api/manage/enrich` `{"force": false, "ids": [...]}` | Enrich, then index the changed recordings |
 | `POST /api/manage/reindex` | Rebuild both indexes from the catalogue |
 | `POST /api/manage/ingest?mode=backfill\|incremental` | Week 2 ingestion. Function-key protected. |
@@ -152,7 +157,7 @@ before trusting the numbers.**
 Scoring per item:
 
 - Deterministic checks: topic precision/recall/F1, content type, level (±100 counts as half), presenter, date, title shape,
-  valid on the first try.
+  summary shape (4-6 sentences plus 3-5 takeaways, reported but not weighted), valid on the first try.
 - LLM-as-judge: accuracy, tag relevance, summary quality and title quality, each on a 1-5 scale. The judge sees the source
   and the candidate, never the model name.
 - Composite: a weighted mean, re-normalized when a check does not apply. A failure scores 0.

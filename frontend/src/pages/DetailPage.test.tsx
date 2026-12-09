@@ -16,6 +16,8 @@ describe("DetailPage", () => {
 
     expect(await screen.findByRole("heading", { level: 1, name: "Minicode: Bicep private registry" })).toBeInTheDocument();
     expect(screen.getByText(/publish and consume Bicep modules/)).toBeInTheDocument();
+    const takeaways = screen.getByRole("list", { name: "Key takeaways" });
+    expect(takeaways.querySelectorAll("li")).toHaveLength(2);
     expect(screen.getByRole("link", { name: "Demo / tool walkthrough" })).toHaveAttribute("href", "/learning/?contentType=demo");
     const video = screen.getByLabelText("Video: Minicode: Bicep private registry") as HTMLVideoElement;
     await waitFor(() => expect(video.currentTime).toBe(125));

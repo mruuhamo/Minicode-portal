@@ -100,6 +100,7 @@ export const searchPage: SearchResponse = {
 
 export const detail: MinicodeDetail = {
   ...bicep,
+  takeaways: ["Version modules with semantic tags.", "Pipelines pull modules from ACR with OIDC."],
   recordedAt: "2026-11-02T10:00:00Z",
   embedUrl:
     'https://contoso.sharepoint.com/sites/minicodes/_layouts/15/embed.aspx?UniqueId=abc&embed={"ust":true,"hv":"CopyEmbedCode"}',
@@ -147,6 +148,7 @@ export const adminDetail: AdminDetail = {
   llm: {
     title: "Bicep modules in a private registry",
     summary: bicep.summary,
+    takeaways: ["Version modules with semantic tags.", "Pipelines pull modules from ACR with OIDC."],
     presenter: "Aino Virtanen",
     date: "2026-11-02",
     topics: ["devops-iac"],

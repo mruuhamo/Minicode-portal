@@ -32,6 +32,8 @@ export interface Chapter {
 }
 
 export interface MinicodeDetail extends MinicodeSummary {
+  /** 3-5 key takeaways (AI-generated or admin-corrected); empty before enrichment. */
+  takeaways: string[];
   recordedAt: string | null;
   /** Stream (SharePoint) iframe player URL; null when the item has no listItemUniqueId. */
   embedUrl: string | null;
@@ -184,6 +186,7 @@ export interface EnrichmentMeta {
 export interface AdminPatch {
   title?: string | null;
   summary?: string | null;
+  takeaways?: string[] | null;
   presenter?: string | null;
   date?: string | null;
   topics?: string[] | null;

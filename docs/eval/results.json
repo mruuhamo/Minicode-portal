@@ -10,12 +10,12 @@
    "client": "mock-a",
    "items": 20,
    "failures": 0,
-   "composite": 0.8488,
-   "judge": 0.675,
+   "composite": 0.8923,
+   "judge": 0.791,
    "judge_scores": {
     "accuracy": 3.4,
     "tag_relevance": 4.25,
-    "summary_quality": 3.15,
+    "summary_quality": 5.0,
     "title_quality": 4.0
    },
    "metrics": {
@@ -27,14 +27,15 @@
     "presenter": 1.0,
     "first_try_valid": 1.0,
     "date_ok": 1.0,
-    "title_clean": 1.0
+    "title_clean": 1.0,
+    "summary_shape": 1.0
    },
-   "with_transcript": 0.904,
-   "title_only": 0.819,
+   "with_transcript": 0.936,
+   "title_only": 0.869,
    "needs_review": 0,
    "mean_latency": 0.0,
    "input_tokens": 4047,
-   "output_tokens": 2019,
+   "output_tokens": 4990,
    "cost": null
   },
   {
@@ -42,12 +43,12 @@
    "client": "mock-b",
    "items": 20,
    "failures": 0,
-   "composite": 0.8558,
-   "judge": 0.709,
+   "composite": 0.8961,
+   "judge": 0.816,
    "judge_scores": {
     "accuracy": 3.75,
     "tag_relevance": 4.3,
-    "summary_quality": 3.3,
+    "summary_quality": 5.0,
     "title_quality": 4.0
    },
    "metrics": {
@@ -59,14 +60,15 @@
     "presenter": 1.0,
     "first_try_valid": 1.0,
     "date_ok": 1.0,
-    "title_clean": 1.0
+    "title_clean": 1.0,
+    "summary_shape": 1.0
    },
-   "with_transcript": 0.925,
-   "title_only": 0.819,
+   "with_transcript": 0.947,
+   "title_only": 0.869,
    "needs_review": 0,
    "mean_latency": 0.0,
    "input_tokens": 4047,
-   "output_tokens": 2493,
+   "output_tokens": 5258,
    "cost": null
   }
  ],
@@ -77,7 +79,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Bicep private registry",
-    "summary": "Bicep private registry - a knowledge share / talk on DevOps, CI/CD & infrastructure as code. Hi everyone, welcome to today's minicode.",
+    "summary": "This recording (knowledge share / talk) covers Bicep private registry. It belongs to the DevOps, CI/CD & infrastructure as code topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Bicep private registry is about and how it relates to their own work.",
     "presenter": "Aino Virtanen",
     "date": "2026-11-02",
     "topics": [
@@ -87,7 +89,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Bicep private registry is and why it matters.",
+     "How it fits into the DevOps, CI/CD & infrastructure as code area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -98,6 +105,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -105,26 +113,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.812,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8908,
+   "composite": 0.9342,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 558,
-   "output_tokens": 94,
+   "output_tokens": 231,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -134,7 +142,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Transformer architecture",
-    "summary": "Transformer architecture - a knowledge share / talk on Data, analytics & Microsoft Fabric, AI, GenAI & machine learning, Software engineering & architecture. Welcome to the DeepData minicode.",
+    "summary": "This recording (knowledge share / talk) covers Transformer architecture. It belongs to the Data, analytics & Microsoft Fabric, AI, GenAI & machine learning, Software engineering & architecture topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Transformer architecture is about and how it relates to their own work.",
     "presenter": "Mikael Lindqvist",
     "date": "2026-10-04",
     "topics": [
@@ -146,7 +154,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Transformer architecture is and why it matters.",
+     "How it fits into the Data, analytics & Microsoft Fabric area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.667,
@@ -157,6 +170,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -164,26 +178,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.812,
+    "normalized": 0.875,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8842,
+   "composite": 0.9062,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 484,
-   "output_tokens": 120,
+   "output_tokens": 259,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -193,7 +207,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Threat Modeling",
-    "summary": "Threat Modeling - a knowledge share / talk on Security, identity & compliance. Hello, this minicode is about threat modeling, and why you should do it before writing code.",
+    "summary": "This recording (knowledge share / talk) covers Threat Modeling. It belongs to the Security, identity & compliance topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Threat Modeling is about and how it relates to their own work.",
     "presenter": "Jussi Korhonen",
     "date": "2026-06-21",
     "topics": [
@@ -203,7 +217,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Threat Modeling is and why it matters.",
+     "How it fits into the Security, identity & compliance area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -214,6 +233,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -221,26 +241,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.75,
+    "normalized": 0.812,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9125,
+   "composite": 0.9342,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 441,
-   "output_tokens": 104,
+   "output_tokens": 223,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -250,7 +270,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: SLO monitoring @ Seure",
-    "summary": "SLO monitoring @ Seure - a knowledge share / talk on Monitoring, observability & operations, Customer projects & project intros. Moikka kaikki!",
+    "summary": "This recording (knowledge share / talk) covers SLO monitoring @ Seure. It belongs to the Monitoring, observability & operations, Customer projects & project intros topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what SLO monitoring @ Seure is about and how it relates to their own work.",
     "presenter": "Pekka Mäkelä",
     "date": "2026-02-03",
     "topics": [
@@ -261,7 +281,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What SLO monitoring @ Seure is and why it matters.",
+     "How it fits into the Monitoring, observability & operations area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -272,6 +297,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -279,26 +305,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 5,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.75,
+    "normalized": 0.875,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 5,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9125,
+   "composite": 0.9563,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 319,
-   "output_tokens": 104,
+   "output_tokens": 248,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -308,7 +334,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: EU AI Act - What does it mean for Zure and rest of the world",
-    "summary": "EU AI Act - What does it mean for Zure and rest of the world - a knowledge share / talk on AI, GenAI & machine learning, Security, identity & compliance. Okay, let's get started.",
+    "summary": "This recording (knowledge share / talk) covers EU AI Act - What does it mean for Zure and rest of the world. It belongs to the AI, GenAI & machine learning, Security, identity & compliance topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what EU AI Act - What does it mean for Zure and rest of the world is about and how it relates to their own work.",
     "presenter": "Laura Nieminen",
     "date": "2026-08-16",
     "topics": [
@@ -319,7 +345,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What EU AI Act - What does it mean for Zure and rest of the world is and why it matters.",
+     "How it fits into the AI, GenAI & machine learning area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -330,6 +361,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -337,26 +369,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.812,
+    "normalized": 0.875,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9342,
+   "composite": 0.9563,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 418,
-   "output_tokens": 120,
+   "output_tokens": 278,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -366,7 +398,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: CD for SQL databases",
-    "summary": "CD for SQL databases - a knowledge share / talk on DevOps, CI/CD & infrastructure as code, Data, analytics & Microsoft Fabric. No niin, aloitetaan.",
+    "summary": "This recording (knowledge share / talk) covers CD for SQL databases. It belongs to the DevOps, CI/CD & infrastructure as code, Data, analytics & Microsoft Fabric topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what CD for SQL databases is about and how it relates to their own work.",
     "presenter": "Timo Salonen",
     "date": "2025-12-21",
     "topics": [
@@ -377,7 +409,12 @@
     "level": 200,
     "language": "fi-FI",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What CD for SQL databases is and why it matters.",
+     "How it fits into the DevOps, CI/CD & infrastructure as code area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -388,6 +425,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -395,26 +433,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 5,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.75,
+    "normalized": 0.875,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 5,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9125,
+   "composite": 0.9563,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 300,
-   "output_tokens": 101,
+   "output_tokens": 243,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -424,7 +462,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Enterprise AI Search: lessons learnt from Valmet PoC project",
-    "summary": "Enterprise AI Search: lessons learnt from Valmet PoC project - a case study, lessons learned & retrospectives on AI, GenAI & machine learning, Agile, product & ways of working, Customer projects & project intros. Hi all, I'll go through what we learned building an enterprise AI search proof of concept for Valmet.",
+    "summary": "This recording (case study, lessons learned & retrospectives) covers Enterprise AI Search: lessons learnt from Valmet PoC project. It belongs to the AI, GenAI & machine learning, Agile, product & ways of working, Customer projects & project intros topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Enterprise AI Search: lessons learnt from Valmet PoC project is about and how it relates to their own work.",
     "presenter": "Sara Heikkinen",
     "date": "2026-04-29",
     "topics": [
@@ -436,7 +474,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Enterprise AI Search: lessons learnt from Valmet PoC project is and why it matters.",
+     "How it fits into the AI, GenAI & machine learning area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.667,
@@ -447,6 +490,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -454,26 +498,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.812,
+    "normalized": 0.875,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8842,
+   "composite": 0.9062,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 394,
-   "output_tokens": 157,
+   "output_tokens": 296,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -483,7 +527,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: 101 to Microsoft Purview",
-    "summary": "101 to Microsoft Purview - a knowledge share / talk on Security, identity & compliance.",
+    "summary": "This recording (knowledge share / talk) covers 101 to Microsoft Purview. It belongs to the Security, identity & compliance topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what 101 to Microsoft Purview is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -493,7 +537,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What 101 to Microsoft Purview is and why it matters.",
+     "How it fits into the Security, identity & compliance area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -504,6 +553,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -511,26 +561,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 79,
-   "output_tokens": 80,
+   "output_tokens": 227,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -540,7 +590,7 @@
    "ok": true,
    "output": {
     "title": "Project Intro: Axla Customer Portal",
-    "summary": "Axla Customer Portal - a project / customer introduction on Customer projects & project intros.",
+    "summary": "This recording (project / customer introduction) covers Axla Customer Portal. It belongs to the Customer projects & project intros topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Axla Customer Portal is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -550,7 +600,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Axla Customer Portal is and why it matters.",
+     "How it fits into the Customer projects & project intros area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -561,6 +616,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -568,26 +624,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 82,
-   "output_tokens": 82,
+   "output_tokens": 227,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -597,7 +653,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Europe Fabric Conference news & Microsoft Fabric status update",
-    "summary": "Europe Fabric Conference news & Microsoft Fabric status update - a conference / event recap on Data, analytics & Microsoft Fabric, Conferences & community events.",
+    "summary": "This recording (conference / event recap) covers Europe Fabric Conference news & Microsoft Fabric status update. It belongs to the Data, analytics & Microsoft Fabric, Conferences & community events topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Europe Fabric Conference news & Microsoft Fabric status update is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -608,7 +664,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Europe Fabric Conference news & Microsoft Fabric status update is and why it matters.",
+     "How it fits into the Data, analytics & Microsoft Fabric area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -619,6 +680,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -626,26 +688,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8787,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 98,
-   "output_tokens": 113,
+   "output_tokens": 280,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -655,7 +717,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: FluentAssertions",
-    "summary": "FluentAssertions - a knowledge share / talk on Testing & quality assurance.",
+    "summary": "This recording (knowledge share / talk) covers FluentAssertions. It belongs to the Testing & quality assurance topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what FluentAssertions is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -665,7 +727,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What FluentAssertions is and why it matters.",
+     "How it fits into the Testing & quality assurance area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -676,6 +743,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -683,26 +751,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 78,
-   "output_tokens": 73,
+   "output_tokens": 215,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -712,7 +780,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Azure Subscriptions and Management groups",
-    "summary": "Azure Subscriptions and Management groups - a knowledge share / talk on Azure platform & cloud infrastructure.",
+    "summary": "This recording (knowledge share / talk) covers Azure Subscriptions and Management groups. It belongs to the Azure platform & cloud infrastructure topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Azure Subscriptions and Management groups is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -722,7 +790,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Azure Subscriptions and Management groups is and why it matters.",
+     "How it fits into the Azure platform & cloud infrastructure area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -733,6 +806,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -740,26 +814,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 90,
-   "output_tokens": 89,
+   "output_tokens": 246,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -769,7 +843,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: How I use (docker) containers in development",
-    "summary": "How I use (docker) containers in development - a knowledge share / talk on DevOps, CI/CD & infrastructure as code, Agile, product & ways of working.",
+    "summary": "This recording (knowledge share / talk) covers How I use (docker) containers in development. It belongs to the DevOps, CI/CD & infrastructure as code, Agile, product & ways of working topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what How I use (docker) containers in development is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -780,7 +854,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What How I use (docker) containers in development is and why it matters.",
+     "How it fits into the DevOps, CI/CD & infrastructure as code area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.5,
@@ -791,6 +870,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -798,26 +878,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.5764,
+   "composite": 0.625,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 89,
-   "output_tokens": 103,
+   "output_tokens": 262,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -827,7 +907,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: How retrospectives can help your team",
-    "summary": "How retrospectives can help your team - a knowledge share / talk on Agile, product & ways of working.",
+    "summary": "This recording (knowledge share / talk) covers How retrospectives can help your team. It belongs to the Agile, product & ways of working topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what How retrospectives can help your team is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -837,7 +917,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What How retrospectives can help your team is and why it matters.",
+     "How it fits into the Agile, product & ways of working area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -848,6 +933,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -855,26 +941,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 88,
-   "output_tokens": 86,
+   "output_tokens": 240,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -884,7 +970,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: ADHD & (work)life",
-    "summary": "ADHD & (work)life - a knowledge share / talk on People, HR & culture.",
+    "summary": "This recording (knowledge share / talk) covers ADHD & (work)life. It belongs to the People, HR & culture topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what ADHD & (work)life is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -894,7 +980,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What ADHD & (work)life is and why it matters.",
+     "How it fits into the People, HR & culture area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -905,6 +996,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -912,26 +1004,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 76,
-   "output_tokens": 73,
+   "output_tokens": 214,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -941,7 +1033,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Location data and map services lessons learned",
-    "summary": "Location data and map services lessons learned - a case study, lessons learned & retrospectives on Data, analytics & Microsoft Fabric, IoT, location & digital twins, Agile, product & ways of working.",
+    "summary": "This recording (case study, lessons learned & retrospectives) covers Location data and map services lessons learned. It belongs to the Data, analytics & Microsoft Fabric, IoT, location & digital twins, Agile, product & ways of working topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Location data and map services lessons learned is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -953,7 +1045,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Location data and map services lessons learned is and why it matters.",
+     "How it fits into the Data, analytics & Microsoft Fabric area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.333,
@@ -964,6 +1061,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -971,26 +1069,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.7398,
+   "composite": 0.7639,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 93,
-   "output_tokens": 120,
+   "output_tokens": 279,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1000,7 +1098,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: User Research for All",
-    "summary": "User Research for All - a knowledge share / talk on UX, design & accessibility.",
+    "summary": "This recording (knowledge share / talk) covers User Research for All. It belongs to the UX, design & accessibility topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what User Research for All is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1010,7 +1108,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What User Research for All is and why it matters.",
+     "How it fits into the UX, design & accessibility area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1021,6 +1124,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1028,26 +1132,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 80,
-   "output_tokens": 75,
+   "output_tokens": 219,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1057,7 +1161,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: GitHub Advanced Security for Azure DevOps",
-    "summary": "GitHub Advanced Security for Azure DevOps - a knowledge share / talk on Azure platform & cloud infrastructure, DevOps, CI/CD & infrastructure as code, Security, identity & compliance.",
+    "summary": "This recording (knowledge share / talk) covers GitHub Advanced Security for Azure DevOps. It belongs to the Azure platform & cloud infrastructure, DevOps, CI/CD & infrastructure as code, Security, identity & compliance topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what GitHub Advanced Security for Azure DevOps is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1069,7 +1173,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What GitHub Advanced Security for Azure DevOps is and why it matters.",
+     "How it fits into the Azure platform & cloud infrastructure area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.667,
@@ -1080,6 +1189,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1087,26 +1197,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8231,
+   "composite": 0.8472,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 90,
-   "output_tokens": 116,
+   "output_tokens": 273,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1116,7 +1226,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Jurassic truths about apim and appgw",
-    "summary": "Jurassic truths about apim and appgw - a knowledge share / talk on Azure platform & cloud infrastructure, Integration, messaging & APIs.",
+    "summary": "This recording (knowledge share / talk) covers Jurassic truths about apim and appgw. It belongs to the Azure platform & cloud infrastructure, Integration, messaging & APIs topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Jurassic truths about apim and appgw is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1127,7 +1237,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Jurassic truths about apim and appgw is and why it matters.",
+     "How it fits into the Azure platform & cloud infrastructure area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1138,6 +1253,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1145,26 +1261,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 88,
-   "output_tokens": 99,
+   "output_tokens": 254,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1174,7 +1290,7 @@
    "ok": true,
    "output": {
     "title": "AI Series: Join Jani as he presents how he uses AI tools in his daily work",
-    "summary": "Join Jani as he presents how he uses AI tools in his daily work - a knowledge share / talk on AI, GenAI & machine learning, Agile, product & ways of working.",
+    "summary": "This recording (knowledge share / talk) covers Join Jani as he presents how he uses AI tools in his daily work. It belongs to the AI, GenAI & machine learning, Agile, product & ways of working topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Join Jani as he presents how he uses AI tools in his daily work is about and how it relates to their own work.",
     "presenter": "Jani",
     "date": null,
     "topics": [
@@ -1185,7 +1301,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.55
+    "confidence": 0.55,
+    "takeaways": [
+     "What Join Jani as he presents how he uses AI tools in his daily work is and why it matters.",
+     "How it fits into the AI, GenAI & machine learning area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1196,6 +1317,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1203,26 +1325,26 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.812,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8908,
+   "composite": 0.9342,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 102,
-   "output_tokens": 110,
+   "output_tokens": 276,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1232,7 +1354,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Bicep private registry",
-    "summary": "Bicep private registry - a case study, lessons learned & retrospectives on DevOps, CI/CD & infrastructure as code, Azure platform & cloud infrastructure. Hi everyone, welcome to today's minicode. I'm going to talk about Bicep private registries. The problem we had: every project copied the same storage, Key Vault and Function App modules, and they slowly drifted apart.",
+    "summary": "This recording (case study, lessons learned & retrospectives) covers Bicep private registry. It belongs to the DevOps, CI/CD & infrastructure as code, Azure platform & cloud infrastructure topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. Recurring themes in the recording include aino, bicep, registry, virtanen, modules. Viewers come away with an understanding of what Bicep private registry is about and how it relates to their own work.",
     "presenter": "Aino Virtanen",
     "date": "2026-11-02",
     "topics": [
@@ -1252,7 +1374,13 @@
      "module",
      "storage"
     ],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Bicep private registry is and why it matters.",
+     "How it fits into the DevOps, CI/CD & infrastructure as code area.",
+     "Key concepts discussed: aino, bicep, registry.",
+     "Related themes worth exploring next: virtanen, modules, publish."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1263,6 +1391,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1270,27 +1399,27 @@
     "scores": {
      "accuracy": 5,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.875,
+    "normalized": 0.938,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 5,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8562,
+   "composite": 0.8783,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 558,
-   "output_tokens": 177,
-   "latency_seconds": 0.02,
+   "output_tokens": 285,
+   "latency_seconds": 0.01,
    "error": null
   },
   {
@@ -1299,7 +1428,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Transformer architecture",
-    "summary": "Transformer architecture - a knowledge share / talk on AI, GenAI & machine learning, Data, analytics & Microsoft Fabric, Software engineering & architecture. Welcome to the DeepData minicode. Today: the transformer architecture, the T in GPT. Before transformers we had recurrent networks that read text one token at a time.",
+    "summary": "This recording (knowledge share / talk) covers Transformer architecture. It belongs to the AI, GenAI & machine learning, Data, analytics & Microsoft Fabric, Software engineering & architecture topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. Recurring themes in the recording include token, attention, mikael, lindqvist, models. Viewers come away with an understanding of what Transformer architecture is about and how it relates to their own work.",
     "presenter": "Mikael Lindqvist",
     "date": "2026-10-04",
     "topics": [
@@ -1320,7 +1449,13 @@
      "transformers",
      "text"
     ],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Transformer architecture is and why it matters.",
+     "How it fits into the AI, GenAI & machine learning area.",
+     "Key concepts discussed: token, attention, mikael.",
+     "Related themes worth exploring next: lindqvist, models, before."
+    ]
    },
    "checks": {
     "topic_precision": 0.667,
@@ -1331,6 +1466,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1338,26 +1474,26 @@
     "scores": {
      "accuracy": 5,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.875,
+    "normalized": 0.938,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 5,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9062,
+   "composite": 0.9283,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 484,
-   "output_tokens": 174,
+   "output_tokens": 295,
    "latency_seconds": 0.01,
    "error": null
   },
@@ -1367,7 +1503,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Threat Modeling",
-    "summary": "Threat Modeling - a knowledge share / talk on Security, identity & compliance. Hello, this minicode is about threat modeling, and why you should do it before writing code. Threat modeling answers four questions: what are we building, what can go wrong, what are we going to do about it, and did we do a good job. We start from a data flow diagram.",
+    "summary": "This recording (knowledge share / talk) covers Threat Modeling. It belongs to the Security, identity & compliance topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. Recurring themes in the recording include threat, jussi, korhonen, modeling, project. Viewers come away with an understanding of what Threat Modeling is about and how it relates to their own work.",
     "presenter": "Jussi Korhonen",
     "date": "2026-06-21",
     "topics": [
@@ -1386,7 +1522,13 @@
      "tool",
      "whiteboard"
     ],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Threat Modeling is and why it matters.",
+     "How it fits into the Security, identity & compliance area.",
+     "Key concepts discussed: threat, jussi, korhonen.",
+     "Related themes worth exploring next: modeling, project, data."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1397,6 +1539,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1404,26 +1547,26 @@
     "scores": {
      "accuracy": 5,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.812,
+    "normalized": 0.875,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 5,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9342,
+   "composite": 0.9563,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 441,
-   "output_tokens": 168,
+   "output_tokens": 258,
    "latency_seconds": 0.01,
    "error": null
   },
@@ -1433,7 +1576,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: SLO monitoring @ Seure",
-    "summary": "SLO monitoring @ Seure - a knowledge share / talk on Monitoring, observability & operations, Customer projects & project intros. Moikka kaikki! Tänään puhun siitä, miten otimme SLO-seurannan käyttöön Seuren projektissa. SLO eli service level objective on tavoite, esimerkiksi että 99,5 % API-kutsuista onnistuu ja vastaa alle sekunnissa.",
+    "summary": "This recording (knowledge share / talk) covers SLO monitoring @ Seure. It belongs to the Monitoring, observability & operations, Customer projects & project intros topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. Recurring themes in the recording include pekka, mäkelä, miten, moikka, tänään. Viewers come away with an understanding of what SLO monitoring @ Seure is about and how it relates to their own work.",
     "presenter": "Pekka Mäkelä",
     "date": "2026-02-03",
     "topics": [
@@ -1453,7 +1596,13 @@
      "siitä",
      "otimme"
     ],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What SLO monitoring @ Seure is and why it matters.",
+     "How it fits into the Monitoring, observability & operations area.",
+     "Key concepts discussed: pekka, mäkelä, miten.",
+     "Related themes worth exploring next: moikka, tänään, puhun."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1464,6 +1613,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1471,26 +1621,26 @@
     "scores": {
      "accuracy": 5,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.875,
+    "normalized": 0.938,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 5,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9563,
+   "composite": 0.9783,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 319,
-   "output_tokens": 171,
+   "output_tokens": 279,
    "latency_seconds": 0.01,
    "error": null
   },
@@ -1500,7 +1650,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: EU AI Act - What does it mean for Zure and rest of the world",
-    "summary": "EU AI Act - What does it mean for Zure and rest of the world - a knowledge share / talk on AI, GenAI & machine learning, Security, identity & compliance. Okay, let's get started. This session is about the EU AI Act and what it means for us and our customers. The AI Act entered into force in August 2024 and the obligations apply in phases until 2027.",
+    "summary": "This recording (knowledge share / talk) covers EU AI Act - What does it mean for Zure and rest of the world. It belongs to the AI, GenAI & machine learning, Security, identity & compliance topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. Recurring themes in the recording include speaker, risk, obligations, systems, limited. Viewers come away with an understanding of what EU AI Act - What does it mean for Zure and rest of the world is about and how it relates to their own work.",
     "presenter": "Laura Nieminen",
     "date": "2026-08-16",
     "topics": [
@@ -1515,12 +1665,18 @@
      "risk",
      "obligations",
      "systems",
-     "need",
      "limited",
      "keep",
-     "data"
+     "data",
+     "purpose"
     ],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What EU AI Act - What does it mean for Zure and rest of the world is and why it matters.",
+     "How it fits into the AI, GenAI & machine learning area.",
+     "Key concepts discussed: speaker, risk, obligations.",
+     "Related themes worth exploring next: systems, limited, keep."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1531,6 +1687,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1538,26 +1695,26 @@
     "scores": {
      "accuracy": 5,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.875,
+    "normalized": 0.938,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 5,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9563,
+   "composite": 0.9783,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 418,
-   "output_tokens": 182,
+   "output_tokens": 314,
    "latency_seconds": 0.01,
    "error": null
   },
@@ -1567,7 +1724,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: CD for SQL databases",
-    "summary": "CD for SQL databases - a knowledge share / talk on DevOps, CI/CD & infrastructure as code, Data, analytics & Microsoft Fabric. No niin, aloitetaan. Puhun tänään tietokantojen jatkuvasta toimituksesta, eli CD:stä SQL-tietokannoille. Ongelma oli, että skeemamuutokset tehtiin käsin tuotantoon ja ympäristöt erosivat toisistaan.",
+    "summary": "This recording (knowledge share / talk) covers CD for SQL databases. It belongs to the DevOps, CI/CD & infrastructure as code, Data, analytics & Microsoft Fabric topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. Recurring themes in the recording include speaker, jotka, tehdään, aloitetaan, puhun. Viewers come away with an understanding of what CD for SQL databases is about and how it relates to their own work.",
     "presenter": "Timo Salonen",
     "date": "2025-12-21",
     "topics": [
@@ -1587,7 +1744,13 @@
      "tietokantojen",
      "jatkuvasta"
     ],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What CD for SQL databases is and why it matters.",
+     "How it fits into the DevOps, CI/CD & infrastructure as code area.",
+     "Key concepts discussed: speaker, jotka, tehdään.",
+     "Related themes worth exploring next: aloitetaan, puhun, tänään."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1598,6 +1761,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1605,26 +1769,26 @@
     "scores": {
      "accuracy": 5,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.875,
+    "normalized": 0.938,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 5,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9563,
+   "composite": 0.9783,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 300,
-   "output_tokens": 169,
+   "output_tokens": 281,
    "latency_seconds": 0.01,
    "error": null
   },
@@ -1634,7 +1798,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Enterprise AI Search: lessons learnt from Valmet PoC project",
-    "summary": "Enterprise AI Search: lessons learnt from Valmet PoC project - a case study, lessons learned & retrospectives on AI, GenAI & machine learning, Customer projects & project intros, Agile, product & ways of working. Hi all, I'll go through what we learned building an enterprise AI search proof of concept for Valmet. The goal was to let engineers ask questions over thousands of technical manuals in several languages. We used Azure AI Search with hybrid retrieval, so keyword search and vector search combined with semantic ranking on top.",
+    "summary": "This recording (case study, lessons learned & retrospectives) covers Enterprise AI Search: lessons learnt from Valmet PoC project. It belongs to the AI, GenAI & machine learning, Customer projects & project intros, Agile, product & ways of working topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. Recurring themes in the recording include speaker, search, questions, chunks, embedding. Viewers come away with an understanding of what Enterprise AI Search: lessons learnt from Valmet PoC project is about and how it relates to their own work.",
     "presenter": "Sara Heikkinen",
     "date": "2026-04-29",
     "topics": [
@@ -1651,11 +1815,17 @@
      "questions",
      "chunks",
      "embedding",
-     "every",
      "through",
-     "learned"
+     "learned",
+     "building"
     ],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Enterprise AI Search: lessons learnt from Valmet PoC project is and why it matters.",
+     "How it fits into the AI, GenAI & machine learning area.",
+     "Key concepts discussed: speaker, search, questions.",
+     "Related themes worth exploring next: chunks, embedding, through."
+    ]
    },
    "checks": {
     "topic_precision": 0.667,
@@ -1666,6 +1836,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1673,26 +1844,26 @@
     "scores": {
      "accuracy": 5,
      "tag_relevance": 5,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.875,
+    "normalized": 0.938,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 5,
       "tag_relevance": 5,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.9062,
+   "composite": 0.9283,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 394,
-   "output_tokens": 234,
+   "output_tokens": 335,
    "latency_seconds": 0.01,
    "error": null
   },
@@ -1702,7 +1873,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: 101 to Microsoft Purview",
-    "summary": "101 to Microsoft Purview - a knowledge share / talk on Security, identity & compliance.",
+    "summary": "This recording (knowledge share / talk) covers 101 to Microsoft Purview. It belongs to the Security, identity & compliance topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what 101 to Microsoft Purview is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1712,7 +1883,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What 101 to Microsoft Purview is and why it matters.",
+     "How it fits into the Security, identity & compliance area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1723,6 +1899,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1730,26 +1907,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 79,
-   "output_tokens": 80,
+   "output_tokens": 227,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1759,7 +1936,7 @@
    "ok": true,
    "output": {
     "title": "Project Intro: Axla Customer Portal",
-    "summary": "Axla Customer Portal - a project / customer introduction on Customer projects & project intros.",
+    "summary": "This recording (project / customer introduction) covers Axla Customer Portal. It belongs to the Customer projects & project intros topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Axla Customer Portal is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1769,7 +1946,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Axla Customer Portal is and why it matters.",
+     "How it fits into the Customer projects & project intros area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1780,6 +1962,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1787,26 +1970,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 82,
-   "output_tokens": 81,
+   "output_tokens": 227,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1816,7 +1999,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Europe Fabric Conference news & Microsoft Fabric status update",
-    "summary": "Europe Fabric Conference news & Microsoft Fabric status update - a conference / event recap on Data, analytics & Microsoft Fabric, Conferences & community events.",
+    "summary": "This recording (conference / event recap) covers Europe Fabric Conference news & Microsoft Fabric status update. It belongs to the Data, analytics & Microsoft Fabric, Conferences & community events topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Europe Fabric Conference news & Microsoft Fabric status update is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1827,7 +2010,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Europe Fabric Conference news & Microsoft Fabric status update is and why it matters.",
+     "How it fits into the Data, analytics & Microsoft Fabric area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1838,6 +2026,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1845,26 +2034,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8787,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 98,
-   "output_tokens": 113,
+   "output_tokens": 280,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1874,7 +2063,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: FluentAssertions",
-    "summary": "FluentAssertions - a knowledge share / talk on Testing & quality assurance.",
+    "summary": "This recording (knowledge share / talk) covers FluentAssertions. It belongs to the Testing & quality assurance topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what FluentAssertions is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1884,7 +2073,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What FluentAssertions is and why it matters.",
+     "How it fits into the Testing & quality assurance area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1895,6 +2089,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1902,26 +2097,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 78,
-   "output_tokens": 73,
+   "output_tokens": 215,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1931,7 +2126,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Azure Subscriptions and Management groups",
-    "summary": "Azure Subscriptions and Management groups - a knowledge share / talk on Azure platform & cloud infrastructure.",
+    "summary": "This recording (knowledge share / talk) covers Azure Subscriptions and Management groups. It belongs to the Azure platform & cloud infrastructure topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Azure Subscriptions and Management groups is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1941,7 +2136,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Azure Subscriptions and Management groups is and why it matters.",
+     "How it fits into the Azure platform & cloud infrastructure area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -1952,6 +2152,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -1959,26 +2160,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 90,
-   "output_tokens": 89,
+   "output_tokens": 246,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -1988,7 +2189,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: How I use (docker) containers in development",
-    "summary": "How I use (docker) containers in development - a knowledge share / talk on DevOps, CI/CD & infrastructure as code, Agile, product & ways of working.",
+    "summary": "This recording (knowledge share / talk) covers How I use (docker) containers in development. It belongs to the DevOps, CI/CD & infrastructure as code, Agile, product & ways of working topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what How I use (docker) containers in development is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -1999,7 +2200,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What How I use (docker) containers in development is and why it matters.",
+     "How it fits into the DevOps, CI/CD & infrastructure as code area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.5,
@@ -2010,6 +2216,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2017,26 +2224,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.5764,
+   "composite": 0.625,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 89,
-   "output_tokens": 103,
+   "output_tokens": 262,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -2046,7 +2253,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: How retrospectives can help your team",
-    "summary": "How retrospectives can help your team - a knowledge share / talk on Agile, product & ways of working.",
+    "summary": "This recording (knowledge share / talk) covers How retrospectives can help your team. It belongs to the Agile, product & ways of working topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what How retrospectives can help your team is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -2056,7 +2263,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What How retrospectives can help your team is and why it matters.",
+     "How it fits into the Agile, product & ways of working area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -2067,6 +2279,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2074,26 +2287,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 88,
-   "output_tokens": 86,
+   "output_tokens": 240,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -2103,7 +2316,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: ADHD & (work)life",
-    "summary": "ADHD & (work)life - a knowledge share / talk on People, HR & culture.",
+    "summary": "This recording (knowledge share / talk) covers ADHD & (work)life. It belongs to the People, HR & culture topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what ADHD & (work)life is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -2113,7 +2326,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What ADHD & (work)life is and why it matters.",
+     "How it fits into the People, HR & culture area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -2124,6 +2342,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2131,26 +2350,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 76,
-   "output_tokens": 73,
+   "output_tokens": 213,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -2160,7 +2379,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Location data and map services lessons learned",
-    "summary": "Location data and map services lessons learned - a case study, lessons learned & retrospectives on Data, analytics & Microsoft Fabric, IoT, location & digital twins, Agile, product & ways of working.",
+    "summary": "This recording (case study, lessons learned & retrospectives) covers Location data and map services lessons learned. It belongs to the Data, analytics & Microsoft Fabric, IoT, location & digital twins, Agile, product & ways of working topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Location data and map services lessons learned is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -2172,7 +2391,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Location data and map services lessons learned is and why it matters.",
+     "How it fits into the Data, analytics & Microsoft Fabric area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.333,
@@ -2183,6 +2407,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2190,26 +2415,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.7398,
+   "composite": 0.7639,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 93,
-   "output_tokens": 120,
+   "output_tokens": 279,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -2219,7 +2444,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: User Research for All",
-    "summary": "User Research for All - a knowledge share / talk on UX, design & accessibility.",
+    "summary": "This recording (knowledge share / talk) covers User Research for All. It belongs to the UX, design & accessibility topic area of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what User Research for All is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -2229,7 +2454,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What User Research for All is and why it matters.",
+     "How it fits into the UX, design & accessibility area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -2240,6 +2470,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2247,26 +2478,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 2,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.562,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 2,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8297,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 80,
-   "output_tokens": 75,
+   "output_tokens": 219,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -2276,7 +2507,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: GitHub Advanced Security for Azure DevOps",
-    "summary": "GitHub Advanced Security for Azure DevOps - a knowledge share / talk on Azure platform & cloud infrastructure, DevOps, CI/CD & infrastructure as code, Security, identity & compliance.",
+    "summary": "This recording (knowledge share / talk) covers GitHub Advanced Security for Azure DevOps. It belongs to the Azure platform & cloud infrastructure, DevOps, CI/CD & infrastructure as code, Security, identity & compliance topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what GitHub Advanced Security for Azure DevOps is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -2288,7 +2519,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What GitHub Advanced Security for Azure DevOps is and why it matters.",
+     "How it fits into the Azure platform & cloud infrastructure area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 0.667,
@@ -2299,6 +2535,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2306,26 +2543,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 4,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 4,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8231,
+   "composite": 0.8472,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 90,
-   "output_tokens": 116,
+   "output_tokens": 273,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -2335,7 +2572,7 @@
    "ok": true,
    "output": {
     "title": "Minicode: Jurassic truths about apim and appgw",
-    "summary": "Jurassic truths about apim and appgw - a knowledge share / talk on Azure platform & cloud infrastructure, Integration, messaging & APIs.",
+    "summary": "This recording (knowledge share / talk) covers Jurassic truths about apim and appgw. It belongs to the Azure platform & cloud infrastructure, Integration, messaging & APIs topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Jurassic truths about apim and appgw is about and how it relates to their own work.",
     "presenter": null,
     "date": null,
     "topics": [
@@ -2346,7 +2583,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Jurassic truths about apim and appgw is and why it matters.",
+     "How it fits into the Azure platform & cloud infrastructure area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -2357,6 +2599,7 @@
     "presenter": null,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2364,26 +2607,26 @@
     "scores": {
      "accuracy": 3,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.625,
+    "normalized": 0.75,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 3,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8542,
+   "composite": 0.9028,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 88,
-   "output_tokens": 99,
+   "output_tokens": 254,
    "latency_seconds": 0.0,
    "error": null
   },
@@ -2393,7 +2636,7 @@
    "ok": true,
    "output": {
     "title": "AI Series: Join Jani as he presents how he uses AI tools in his daily work",
-    "summary": "Join Jani as he presents how he uses AI tools in his daily work - a knowledge share / talk on AI, GenAI & machine learning, Agile, product & ways of working.",
+    "summary": "This recording (knowledge share / talk) covers Join Jani as he presents how he uses AI tools in his daily work. It belongs to the AI, GenAI & machine learning, Agile, product & ways of working topic areas of the internal minicode library. The session is pitched at level 200 (intermediate) and is aimed at practitioners who want a practical overview. The recording walks through the subject from context to practical use. Viewers come away with an understanding of what Join Jani as he presents how he uses AI tools in his daily work is about and how it relates to their own work.",
     "presenter": "Jani",
     "date": null,
     "topics": [
@@ -2404,7 +2647,12 @@
     "level": 200,
     "language": "en-US",
     "keywords": [],
-    "confidence": 0.8
+    "confidence": 0.8,
+    "takeaways": [
+     "What Join Jani as he presents how he uses AI tools in his daily work is and why it matters.",
+     "How it fits into the AI, GenAI & machine learning area.",
+     "Where to start when applying it at a level 200 (intermediate) depth."
+    ]
    },
    "checks": {
     "topic_precision": 1.0,
@@ -2415,6 +2663,7 @@
     "presenter": 1.0,
     "date_ok": true,
     "title_clean": true,
+    "summary_shape": true,
     "first_try_valid": 1.0,
     "attempts": 1
    },
@@ -2422,31 +2671,31 @@
     "scores": {
      "accuracy": 4,
      "tag_relevance": 4,
-     "summary_quality": 3,
+     "summary_quality": 5,
      "title_quality": 4
     },
-    "normalized": 0.688,
+    "normalized": 0.812,
     "judges": [
      {
       "judge": "mock-b",
       "accuracy": 4,
       "tag_relevance": 4,
-      "summary_quality": 3,
+      "summary_quality": 5,
       "title_quality": 4,
       "rationale": "Deterministic mock judgement (heuristic, not a real model)."
      }
     ]
    },
-   "composite": 0.8908,
+   "composite": 0.9342,
    "attempts": 1,
    "needs_review": false,
    "input_tokens": 102,
-   "output_tokens": 110,
+   "output_tokens": 276,
    "latency_seconds": 0.0,
    "error": null
   }
  ],
  "pick": "mock-b",
- "pick_reason": "composite scores within 0.03 (0.007) and no clear cost/latency difference; provisional pick on composite - decide on cost, data residency and the human tag review",
+ "pick_reason": "composite scores within 0.03 (0.004) and no clear cost/latency difference; provisional pick on composite - decide on cost, data residency and the human tag review",
  "mock": true
 }

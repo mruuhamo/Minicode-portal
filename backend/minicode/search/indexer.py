@@ -136,7 +136,8 @@ class Indexer:
         chunks = get_json(self.store, ARTIFACTS, chunks_path)["chunks"] if self.store.exists(ARTIFACTS, chunks_path) else []
         parent = parent_fields(doc)
         fi = is_finnish(doc)
-        summary_text = "\n".join(x for x in (doc.get("title"), doc.get("summary"), ", ".join(doc.get("keywords") or [])) if x)
+        summary_text = "\n".join(x for x in (doc.get("title"), doc.get("summary"), *(doc.get("takeaways") or []),
+                                             ", ".join(doc.get("keywords") or [])) if x)
         docs: list[dict[str, Any]] = [{
             "id": search_key(f"{rid}-summary"), "recordingId": rid, "kind": "summary", "chunkIndex": -1,
             "start": 0.0, "end": 0.0, "speakers": [], "content": summary_text,

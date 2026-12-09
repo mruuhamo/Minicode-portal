@@ -139,7 +139,10 @@ _WORD = re.compile(r"[\wäöåÄÖÅ-]+")
 _STOP = set(
     "the and for that this with you are have from was were what when will they them then than into our your about just "
     "also can not but all its it's there their which here how why one two use used using very more some like going "
-    "okay hello hi everyone today talk minicode ja on se että ei ole tai kun niin mutta myös me se tämä kaikki".split()
+    "okay hello hi everyone today talk minicode ja on se että ei ole tai kun niin mutta myös me se tämä kaikki "
+    "because something things thing really actually yeah right know think mean kind sort maybe well good much "
+    "would could should been being does doing done people other into only even still need want said says thanks "
+    "thank sure ever every where while those these lot lots".split()
 )
 
 
@@ -214,19 +217,13 @@ class MockLLM:
 
         words = [w.lower() for w in _WORD.findall(body) if len(w) > 3 and w.lower() not in _STOP]
         keywords = [w for w, _ in Counter(words).most_common(8)] if self.profile == "b" else []
-        spoken = re.sub(r"(?m)^\s*(\[\d[\d:]*\]\s*)?[^:\n]{2,40}: ", "", transcript)
-        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", re.sub(r"\s+", " ", spoken)) if s.strip()]
-        lead = " ".join(sentences[: 1 if self.profile == "a" else 3])[:500]
-        focus = ", ".join(t.topic.get(tid).label for tid in topics if t.topic.get(tid)) if topics else "general"
-        summary = f"{title.split(': ', 1)[-1]} - a {t.content_type.get(content_type).label.lower()} on {focus}."
-        if lead:
-            summary += f" {lead}"
-        summary = summary if len(summary) >= 60 else summary + " Recorded as an internal minicode session."
+        summary, takeaways = self._summary(title, topics, content_type, level, keywords)
         language = meta.get("transcriptLanguage") or ("fi-FI" if re.search(r"[äö]", raw_title) else "en-US")
         recorded = meta.get("recordedAt")
         return {
             "title": title,
             "summary": summary,
+            "takeaways": takeaways,
             "presenter": presenter,
             "date": recorded[:10] if recorded else None,
             "topics": topics,
@@ -236,6 +233,39 @@ class MockLLM:
             "keywords": keywords,
             "confidence": 0.55 if self.profile == "a" else 0.8,
         }
+
+    def _summary(self, title: str, topics: list[str], content_type: str, level: int,
+                 keywords: list[str]) -> tuple[str, list[str]]:
+        """Neutral templated summary + takeaways. Never copies transcript text: a mock can't tell content from small talk."""
+        t = self._taxonomy
+        subject = title.split(": ", 1)[-1]
+        ct_tag = t.content_type.get(content_type)
+        kind = ct_tag.label.lower() if ct_tag else "session"
+        labels = [tag.label for tid in topics if (tag := t.topic.get(tid))] or ["General"]
+        level_tag = t.level.get(str(level))
+        audience = {100: "newcomers to the subject", 200: "practitioners who want a practical overview",
+                    300: "experienced practitioners", 400: "experts interested in internals"}.get(level, "colleagues")
+        level_name = level_tag.label.split(" - ", 1)[-1].split(":", 1)[0].lower() if level_tag else ""
+        level_label = f"level {level}" + (f" ({level_name})" if level_name else "")
+        focus = ", ".join(labels)
+        themes = ", ".join(keywords[:5])
+        sentences = [
+            f"This recording ({kind}) covers {subject}.",
+            f"It belongs to the {focus} topic area{'s' if len(labels) > 1 else ''} of the internal minicode library.",
+            f"The session is pitched at {level_label} and is aimed at {audience}.",
+            (f"Recurring themes in the recording include {themes}." if themes
+             else "The recording walks through the subject from context to practical use."),
+            f"Viewers come away with an understanding of what {subject} is about and how it relates to their own work.",
+        ]
+        takeaways = [
+            f"What {subject} is and why it matters.",
+            f"How it fits into the {labels[0]} area.",
+            (f"Key concepts discussed: {', '.join(keywords[:3])}." if keywords
+             else f"Where to start when applying it at a {level_label} depth."),
+        ]
+        if len(keywords) > 3:
+            takeaways.append(f"Related themes worth exploring next: {', '.join(keywords[3:6])}.")
+        return " ".join(sentences), takeaways
 
     def _judge(self, prompt: str) -> dict[str, Any]:
         cand = json.loads(_block(prompt, "candidate") or "{}")
@@ -251,8 +281,9 @@ class MockLLM:
         if has_transcript and n_topics >= 2:
             scores["tag_relevance"] += 1
         summary = cand.get("summary") or ""
-        scores["summary_quality"] += 1 if len(summary) > 160 else 0
-        scores["summary_quality"] -= 1 if len(summary) < 90 else 0
+        n_sentences = len([s for s in re.split(r"(?<=[.!?])\s+", summary.strip()) if s])
+        scores["summary_quality"] += 1 if 4 <= n_sentences <= 6 else -1
+        scores["summary_quality"] += 1 if 3 <= len(cand.get("takeaways") or []) <= 5 else -1
         title = cand.get("title") or ""
         scores["title_quality"] += 1 if re.match(r"^[\w &]+: \S", title) else -1
         scores = {k: min(5, max(1, v)) for k, v in scores.items()}

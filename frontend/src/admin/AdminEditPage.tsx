@@ -6,11 +6,13 @@ import { useLearning, useLinks } from "../context";
 import { formatDate, labelsFrom, type Labels } from "../format";
 import { useAsync } from "../hooks/useAsync";
 
-type Field = "title" | "summary" | "presenter" | "date" | "topics" | "contentType" | "level" | "hidden";
+type Field = "title" | "summary" | "takeaways" | "presenter" | "date" | "topics" | "contentType" | "level" | "hidden";
 
 interface FormState {
   title: string;
   summary: string;
+  /** one takeaway per line */
+  takeaways: string;
   presenter: string;
   date: string;
   topics: string[];
@@ -22,6 +24,7 @@ interface FormState {
 const LABELS: Record<Field, string> = {
   title: "Title",
   summary: "Summary",
+  takeaways: "Key takeaways",
   presenter: "Presenter",
   date: "Date",
   topics: "Topics",
@@ -34,6 +37,7 @@ const LABELS: Record<Field, string> = {
 const LLM_KEY: Partial<Record<Field, string>> = {
   title: "title",
   summary: "summary",
+  takeaways: "takeaways",
   presenter: "presenter",
   date: "date",
   topics: "topics",
@@ -41,10 +45,14 @@ const LLM_KEY: Partial<Record<Field, string>> = {
   level: "level",
 };
 
+const MAX_TAKEAWAYS = 8;
+const lines = (text: string) => text.split("\n").map((l) => l.trim()).filter(Boolean);
+
 function toForm(d: AdminDetail): FormState {
   return {
     title: d.title ?? "",
     summary: d.summary ?? "",
+    takeaways: (d.takeaways ?? []).join("\n"),
     presenter: d.presenter ?? "",
     date: (d.date ?? "").slice(0, 10),
     topics: [...d.topics],
@@ -68,6 +76,12 @@ function diffForm(before: FormState, after: FormState): { patch: AdminPatch; err
     if (!after.date) errors.push("Date can't be empty.");
     else patch.date = after.date;
   }
+  const takeaways = lines(after.takeaways);
+  if (takeaways.join("\n") !== lines(before.takeaways).join("\n")) {
+    if (takeaways.length === 0) errors.push(`${LABELS.takeaways} can't be empty. Use "Revert to AI value" to drop your correction.`);
+    else if (takeaways.length > MAX_TAKEAWAYS) errors.push(`At most ${MAX_TAKEAWAYS} key takeaways.`);
+    else patch.takeaways = takeaways;
+  }
   if ([...after.topics].sort().join() !== [...before.topics].sort().join()) {
     if (after.topics.length === 0) errors.push("Choose at least one topic.");
     else patch.topics = after.topics;
@@ -81,6 +95,7 @@ function diffForm(before: FormState, after: FormState): { patch: AdminPatch; err
 function show(value: unknown, field: Field, labels: Labels): string {
   if (value === null || value === undefined || value === "") return "-";
   if (field === "topics" && Array.isArray(value)) return value.map((t) => labels.topic(String(t))).join(", ") || "-";
+  if (field === "takeaways" && Array.isArray(value)) return value.map(String).join(" • ") || "-";
   if (field === "contentType") return labels.contentType(String(value));
   if (field === "level") return labels.level(value as number);
   if (field === "date") return formatDate(String(value)) ?? String(value);
@@ -265,6 +280,17 @@ function EditForm({
             onChange={(e) => set("summary", e.target.value)}
           />
           {fieldNote("summary")}
+        </div>
+        <div className="mcl-field">
+          <label htmlFor="mcl-f-takeaways">Key takeaways (one per line)</label>
+          <textarea
+            id="mcl-f-takeaways"
+            rows={5}
+            maxLength={2500}
+            value={form.takeaways}
+            onChange={(e) => set("takeaways", e.target.value)}
+          />
+          {fieldNote("takeaways")}
         </div>
         <div className="mcl-field-row">
           <div className="mcl-field">

@@ -66,7 +66,7 @@ The full list is in [taxonomy.md](taxonomy.md).
 
 Admins (with the `Learning.Admin` role) open **Admin** in the Learning section. There they can:
 
-- correct the title, summary, presenter, date, topics, level and content type;
+- correct the title, summary, key takeaways, presenter, date, topics, level and content type;
 - hide a recording that isn't a minicode, or that the presenter asked to remove;
 - revert a field to the AI value, re-run the AI, or reindex search.
 

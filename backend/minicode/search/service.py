@@ -77,6 +77,7 @@ def api_view(doc: dict[str, Any], admin: bool = False, now: datetime | None = No
         "id": doc["id"],
         "title": doc.get("title"),
         "summary": doc.get("summary"),
+        "takeaways": doc.get("takeaways") or [],
         "presenter": doc.get("presenter"),
         "date": doc.get("date"),
         "recordedAt": edm_date,

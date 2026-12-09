@@ -60,6 +60,7 @@ def test_search_returns_timestamped_hits_and_facets(api) -> None:  # noqa: ANN00
 def test_get_minicode_and_404(api) -> None:  # noqa: ANN001
     status, body = call(api, "GET", f"/api/minicodes/{rid(api)}")
     assert status == 200 and body["chapters"] and "overrides" not in body
+    assert 3 <= len(body["takeaways"]) <= 5 and "[" not in body["summary"]
     assert call(api, "GET", "/api/minicodes/nope")[0] == 404
     assert call(api, "GET", "/api/nothing")[0] == 404
     assert call(api, "DELETE", "/api/minicodes")[0] == 405

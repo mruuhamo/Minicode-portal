@@ -81,6 +81,16 @@ export function DetailPage() {
               <section aria-labelledby="mcl-summary-heading">
                 <h2 id="mcl-summary-heading">Summary</h2>
                 <p>{data.summary ?? "No summary yet."}</p>
+                {data.takeaways.length > 0 && (
+                  <>
+                    <h3 id="mcl-takeaways-heading">Key takeaways</h3>
+                    <ul className="mcl-takeaways" aria-labelledby="mcl-takeaways-heading">
+                      {data.takeaways.map((t) => (
+                        <li key={t}>{t}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </section>
               <TagList item={data} labels={labels} />
               {data.webUrl && (

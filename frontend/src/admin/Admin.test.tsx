@@ -134,6 +134,28 @@ describe("admin view", () => {
     expect(await screen.findByRole("textbox", { name: "Title" })).toHaveValue("Bicep modules in a private registry");
   });
 
+  it("edits key takeaways one per line", async () => {
+    asAdmin();
+    const patches: AdminPatch[] = [];
+    server.use(
+      http.patch(`${API}/manage/minicodes/:id`, async ({ request }) => {
+        const patch = (await request.json()) as AdminPatch;
+        patches.push(patch);
+        return HttpResponse.json({ ...adminDetail, ...patch, overriddenFields: ["title", "takeaways"] });
+      }),
+    );
+    const user = userEvent.setup();
+    renderSection("/learning/admin/minicodes/01MOCKBICEP");
+
+    const box = await screen.findByRole("textbox", { name: "Key takeaways (one per line)" });
+    expect(box).toHaveValue("Version modules with semantic tags.\nPipelines pull modules from ACR with OIDC.");
+    await user.clear(box);
+    await user.type(box, "First point.{enter}{enter}  Second point.  ");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(patches).toEqual([{ takeaways: ["First point.", "Second point."] }]));
+    expect(await screen.findByRole("button", { name: "Revert key takeaways to AI value" })).toBeInTheDocument();
+  });
+
   it("re-enriches the recording with force and reloads it", async () => {
     const seen = asAdmin();
     let body: unknown;

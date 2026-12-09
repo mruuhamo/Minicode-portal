@@ -71,15 +71,16 @@ def render_report(comparison: Comparison, items: list[EvalItem], review_csv: str
         f"**Pick: `{comparison.pick}`** - {comparison.pick_reason}.",
         "",
         "| Model | Composite | Judge | Topic F1 | Topic precision | Primary-tag recall | Content type | Level ±100 | Presenter"
-        " | Date ok | Clean title | 1st-try valid | Failures | Needs review |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+        " | Date ok | Clean title | Summary shape | 1st-try valid | Failures | Needs review |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for x in s:
         m = x.metrics
         lines.append(
             f"| `{x.client}` | **{x.composite:.3f}** | {_pct(x.judge)} | {_pct(m['topic_f1'])} | {_pct(m['topic_precision'])}"
             f" | {_pct(m['topic_recall'])} | {_pct(m['content_type'])} | {_pct(m['level'])} | {_pct(m['presenter'])}"
-            f" | {_pct(m['date_ok'])} | {_pct(m['title_clean'])} | {_pct(m['first_try_valid'])} | {x.failures}"
+            f" | {_pct(m['date_ok'])} | {_pct(m['title_clean'])} | {_pct(m.get('summary_shape'))}"
+            f" | {_pct(m['first_try_valid'])} | {x.failures}"
             f" | {x.needs_review} |"
         )
     lines += [

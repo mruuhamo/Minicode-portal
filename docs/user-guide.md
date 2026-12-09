@@ -40,7 +40,8 @@ The start page lists the minicodes, newest first. Each card shows the title, pre
 
 ### Watch
 
-The detail page has the video player, the AI-written summary, tags, presenter and date. Opening it from a search
+The detail page has the video player, the AI-written summary with a list of key takeaways, tags, presenter and date.
+Opening it from a search
 passage starts playback at that time. If the video doesn't play, you may not have access to the original Teams channel
 recording in SharePoint/Stream. Ask the minicode organisers.
 
@@ -76,7 +77,8 @@ Learning section.
 
 ### Correct a minicode
 
-Open a minicode to edit its title, summary, presenter, date, topics (from the [taxonomy](taxonomy.md) only), content
+Open a minicode to edit its title, summary, key takeaways (one per line), presenter, date, topics (from the
+[taxonomy](taxonomy.md) only), content
 type, level, or to **hide** it (for example a non-minicode upload or a recording that must not be shown).
 
 ![Admin edit](screenshots/admin-edit.png)

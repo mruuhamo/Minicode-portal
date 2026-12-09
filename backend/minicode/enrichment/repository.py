@@ -5,7 +5,7 @@ Document layout (one per recording, partition key /sourceId = id):
   llm             last validated LLM output (snake_case Enrichment fields)
   enrichment      model, promptVersion, inputHash, enrichedAt, attempts, needsReview
   overrides       admin corrections; *always win* over llm values, survive re-enrichment
-  effective       title, summary, presenter, date, topics, contentType, level, keywords (what the API/search show)
+  effective       title, summary, takeaways, presenter, date, topics, contentType, level, keywords (what the API/search show)
 Admin edits are also written to an audit container (partition key /recordingId).
 """
 
@@ -28,6 +28,7 @@ from minicode.taxonomy import Taxonomy, load_taxonomy, tag_title
 EFFECTIVE_FIELDS = {
     "title": "title",
     "summary": "summary",
+    "takeaways": "takeaways",
     "presenter": "presenter",
     "date": "date",
     "topics": "topics",
@@ -36,7 +37,9 @@ EFFECTIVE_FIELDS = {
     "keywords": "keywords",
     "language": "language",
 }
-OVERRIDABLE = ("title", "summary", "presenter", "date", "topics", "contentType", "level", "keywords", "hidden")
+OVERRIDABLE = ("title", "summary", "takeaways", "presenter", "date", "topics", "contentType", "level", "keywords",
+               "hidden")
+TAKEAWAYS_PATCH_MAX, TAKEAWAY_PATCH_CHARS = 8, 300
 
 
 def utcnow() -> str:
@@ -55,6 +58,7 @@ def fallback_values(doc: dict[str, Any], taxonomy: Taxonomy | None = None) -> di
     return {
         "title": norm.display,
         "summary": None,
+        "takeaways": [],
         "presenter": norm.presenter or doc.get("organizer"),
         "date": (doc.get("recordedAt") or "")[:10] or None,
         "topics": list(tags.topics),
@@ -127,6 +131,14 @@ def validate_patch(patch: dict[str, Any], taxonomy: Taxonomy | None = None) -> d
             elif len(value) > 20 or any(len(v) > 100 for v in value):
                 raise PatchError("'keywords' allows at most 20 keywords of up to 100 characters")
             clean[key] = list(dict.fromkeys(v.strip() for v in value if v.strip()))
+        elif key == "takeaways":
+            if not isinstance(value, list) or not all(isinstance(v, str) for v in value):
+                raise PatchError("'takeaways' must be a list of strings")
+            items = list(dict.fromkeys(v.strip() for v in value if v.strip()))
+            if not 1 <= len(items) <= TAKEAWAYS_PATCH_MAX or any(len(v) > TAKEAWAY_PATCH_CHARS for v in items):
+                raise PatchError(f"'takeaways' must have 1-{TAKEAWAYS_PATCH_MAX} items of up to {TAKEAWAY_PATCH_CHARS} "
+                                 "characters; use null to revert to the AI value")
+            clean[key] = items
         elif key == "contentType":
             if value not in t.content_type.tag_ids():
                 raise PatchError(f"'contentType' must be one of {', '.join(t.content_type.tag_ids())}")

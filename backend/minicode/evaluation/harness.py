@@ -113,6 +113,10 @@ def _norm(name: str | None) -> str:
     return re.sub(r"\s+", " ", (name or "").strip().casefold())
 
 
+def sentence_count(text: str | None) -> int:
+    return len([s for s in re.split(r"(?<=[.!?])\s+", (text or "").strip()) if s])
+
+
 def deterministic_checks(item: EvalItem, outcome: EnrichmentOutcome) -> dict[str, Any]:
     e, g = outcome.enrichment, item.gold
     predicted = list(e.topics)
@@ -134,6 +138,8 @@ def deterministic_checks(item: EvalItem, outcome: EnrichmentOutcome) -> dict[str
         "presenter": presenter,
         "date_ok": e.date == expected_date,  # no transcript/date -> must not invent one
         "title_clean": bool(TITLE_SHAPE.match(e.title)) and not TITLE_ARTEFACTS.search(e.title),
+        # 4-6 sentence paragraph + 3-5 takeaways (schema validation only enforces lengths and counts)
+        "summary_shape": 4 <= sentence_count(e.summary) <= 6 and 3 <= len(e.takeaways) <= 5,
         "first_try_valid": 1.0 if outcome.attempts == 1 and not outcome.needs_review else 0.0,
         "attempts": outcome.attempts,
     }
@@ -265,6 +271,7 @@ def summarize(client: str, results: list[ItemResult], items: Sequence[EvalItem],
     metrics: dict[str, float | None] = {m: _mean([r.checks.get(m) for r in ok]) for m in metric_names}
     metrics["date_ok"] = _mean([1.0 if r.checks.get("date_ok") else 0.0 for r in ok])
     metrics["title_clean"] = _mean([1.0 if r.checks.get("title_clean") else 0.0 for r in ok])
+    metrics["summary_shape"] = _mean([1.0 if r.checks.get("summary_shape") else 0.0 for r in ok])
     tin, tout = sum(r.input_tokens for r in results), sum(r.output_tokens for r in results)
     return ModelSummary(
         model=ok[0].model if ok else client,

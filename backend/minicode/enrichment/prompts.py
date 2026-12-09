@@ -45,7 +45,10 @@ Rules:
 - title: '<Series>: <Topic>' where Series is one of {series} (normally 'Minicode'). Remove file-name artefacts
   (timestamps, 'Meeting Recording', '_' used instead of ':'), keep product names and customer names as written.
   Start from normalizedTitleSuggestion and only improve it if the transcript shows it is wrong or unclear.
-- summary: 2-4 sentences in {summary_language}, what the viewer learns; concrete technologies; no speaker small talk.
+- summary: one paragraph of 4-6 sentences in {summary_language} about what the recording covers and what the viewer
+  learns: the problem or context, the approach, concrete technologies and the main conclusions. Write it as a
+  description, do not quote the transcript, and leave out small talk, greetings and audio/meeting logistics.
+- takeaways: 3-5 key takeaways in {summary_language}, one short sentence each, that a colleague can act on or remember.
 - presenter: the person who gives the talk. Prefer the speaker with most talk time when it is a real name;
   otherwise the organizer. null if unknown. Never return labels like 'Speaker 1'.
 - date: the recording date (YYYY-MM-DD) from recordedAt.
@@ -84,7 +87,8 @@ def judge_messages(item: EnrichmentInput, output: dict[str, Any]) -> list[Messag
 Score the candidate entry against the source on a 1-5 scale (5 = excellent, 3 = acceptable, 1 = wrong):
 - accuracy: facts in title/summary/presenter/date are supported by the source; no hallucinations.
 - tag_relevance: topics, content_type and level fit the content and the taxonomy below.
-- summary_quality: concise, informative, tells a colleague what they will learn.
+- summary_quality: a 4-6 sentence paragraph plus 3-5 takeaways that tell a colleague what the recording covers and what
+  they will learn; no transcript quotes or small talk.
 - title_quality: follows '<Series>: <Topic>', clean, specific.
 Give a one-sentence rationale. Judge only what is in the source.
 

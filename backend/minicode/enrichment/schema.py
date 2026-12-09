@@ -16,14 +16,18 @@ from typing import Any
 from minicode.taxonomy import Taxonomy, load_taxonomy
 
 SCHEMA_NAME = "minicode_enrichment"
-PROMPT_VERSION = "2026-11-v1"
+PROMPT_VERSION = "2026-12-v2"
 LEVELS = (100, 200, 300, 400)
 MAX_TOPICS = 3
 TITLE_MAX = 120
-SUMMARY_MIN, SUMMARY_MAX = 60, 1200
+SUMMARY_MIN, SUMMARY_MAX = 250, 1500  # a 4-6 sentence paragraph
+TAKEAWAYS_MIN, TAKEAWAYS_MAX = 3, 5
+TAKEAWAY_MIN_CHARS, TAKEAWAY_MAX_CHARS = 10, 240
 FILE_ARTEFACT_RE = re.compile(r"\d{8}_\d{4,6}|Meeting Recording|\\_|\.mp4\b", re.I)
+TIMESTAMP_RE = re.compile(r"\[\d{1,2}:\d{2}(:\d{2})?\]")
 LANGUAGE_RE = re.compile(r"^[a-z]{2}(-[A-Z]{2})?$")
-REQUIRED = ("title", "summary", "presenter", "date", "topics", "content_type", "level", "language", "keywords", "confidence")
+REQUIRED = ("title", "summary", "takeaways", "presenter", "date", "topics", "content_type", "level", "language", "keywords",
+            "confidence")
 
 
 @dataclass
@@ -38,6 +42,7 @@ class Enrichment:
     language: str
     keywords: list[str] = field(default_factory=list)
     confidence: float = 0.5
+    takeaways: list[str] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -51,7 +56,15 @@ def json_schema(taxonomy: Taxonomy | None = None) -> dict[str, Any]:
         "required": list(REQUIRED),
         "properties": {
             "title": {"type": "string", "description": "Display title following the naming convention '<Series>: <Topic>'"},
-            "summary": {"type": "string", "description": "2-4 sentence summary of what the recording teaches"},
+            "summary": {
+                "type": "string",
+                "description": "One paragraph of 4-6 sentences: what the recording covers and what the viewer learns",
+            },
+            "takeaways": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": f"{TAKEAWAYS_MIN}-{TAKEAWAYS_MAX} key takeaways, one short sentence each",
+            },
             "presenter": {"type": ["string", "null"], "description": "Full name of the main presenter, null if unknown"},
             "date": {"type": ["string", "null"], "description": "Recording date YYYY-MM-DD"},
             "topics": {
@@ -112,7 +125,20 @@ def validate(data: Any, taxonomy: Taxonomy | None = None) -> ValidationResult:
         errors.append(f"'title' must be at most {TITLE_MAX} chars without file-name artefacts (dates, 'Meeting Recording')")
     summary = text("summary")
     if summary and not SUMMARY_MIN <= len(summary) <= SUMMARY_MAX:
-        errors.append(f"'summary' must be {SUMMARY_MIN}-{SUMMARY_MAX} characters (got {len(summary)})")
+        errors.append(f"'summary' must be one paragraph of 4-6 sentences, {SUMMARY_MIN}-{SUMMARY_MAX} characters "
+                      f"(got {len(summary)})")
+    if summary and TIMESTAMP_RE.search(summary):
+        errors.append("'summary' must describe the recording, not quote the transcript (no [mm:ss] timestamps)")
+    raw_takeaways = data.get("takeaways")
+    takeaways: list[str] = []
+    if not isinstance(raw_takeaways, list):
+        errors.append(f"'takeaways' must be a list of {TAKEAWAYS_MIN}-{TAKEAWAYS_MAX} short sentences")
+    else:
+        takeaways = list(dict.fromkeys(str(x).strip() for x in raw_takeaways if str(x).strip()))
+        if not TAKEAWAYS_MIN <= len(takeaways) <= TAKEAWAYS_MAX:
+            errors.append(f"'takeaways' must have {TAKEAWAYS_MIN}-{TAKEAWAYS_MAX} items (got {len(takeaways)})")
+        if any(not TAKEAWAY_MIN_CHARS <= len(x) <= TAKEAWAY_MAX_CHARS for x in takeaways):
+            errors.append(f"each takeaway must be {TAKEAWAY_MIN_CHARS}-{TAKEAWAY_MAX_CHARS} characters")
     presenter = text("presenter", nullable=True)
     if presenter and (len(presenter) > 80 or re.fullmatch(r"(?i)speaker\s*\d+|unknown|n/?a", presenter)):
         presenter = None  # generic diarization labels are not names
@@ -175,6 +201,6 @@ def validate(data: Any, taxonomy: Taxonomy | None = None) -> ValidationResult:
         topics = [t.topic.fallback]
     result = Enrichment(
         title=title, summary=summary, presenter=presenter, date=rec_date, topics=topics, content_type=content_type,
-        level=level, language=language, keywords=keywords, confidence=confidence,
+        level=level, language=language, keywords=keywords, confidence=confidence, takeaways=takeaways,
     )
     return ValidationResult(result, all_errors, bool(tag_errors))

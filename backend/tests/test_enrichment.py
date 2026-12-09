@@ -21,12 +21,19 @@ from minicode.enrichment.repository import (
 from minicode.enrichment.schema import json_schema, validate
 from minicode.taxonomy import load_taxonomy
 
-SUMMARY = "A walkthrough of publishing Bicep modules to a private Azure Container Registry and consuming them from pipelines."
+SUMMARY = (
+    "The session walks through publishing Bicep modules to a private Azure Container Registry. It explains how modules "
+    "are versioned and tagged so teams can share them safely. The presenter shows how pipelines consume the modules "
+    "with OIDC authentication. It closes with lessons learned from rolling the registry out across projects."
+)
+TAKEAWAYS = ["Version Bicep modules with semantic tags.", "Pipelines can pull modules from ACR with OIDC.",
+             "A shared registry reduces copy-pasted infrastructure code."]
 
 
 def good(**overrides: Any) -> dict[str, Any]:
     data = {
-        "title": "Minicode: Bicep private registry", "summary": SUMMARY, "presenter": "Aino Virtanen", "date": "2026-11-02",
+        "title": "Minicode: Bicep private registry", "summary": SUMMARY, "takeaways": TAKEAWAYS,
+        "presenter": "Aino Virtanen", "date": "2026-11-02",
         "topics": ["devops-iac", "azure-platform"], "content_type": "knowledge-share", "level": 200, "language": "en-US",
         "keywords": ["bicep", "acr"], "confidence": 0.9,
     }
@@ -62,6 +69,9 @@ def test_validate_accepts_good_output_and_normalizes() -> None:
     [
         (good(title="Minicode_ Bicep-20261102_100114-Meeting Recording"), "artefacts"),
         (good(summary="too short"), "summary"),
+        (good(summary=SUMMARY + " [03:12] Much better, thanks."), "transcript"),
+        (good(takeaways=["Only one takeaway here."]), "takeaways"),
+        (good(takeaways="a, b, c"), "takeaways"),
         (good(language="english"), "language"),
         (good(date="02.11.2026"), "date"),
         ({"title": "x"}, "missing properties"),
@@ -133,6 +143,16 @@ def test_mock_llm_invalid_first_exercises_retry() -> None:
     assert out.attempts == 2
 
 
+@pytest.mark.parametrize("profile", ["a", "b"])
+def test_mock_llm_summary_is_templated_not_transcript(profile: str) -> None:
+    chunks = [{"start": 3.0, "end": 9.0, "text": "Aino: Much better, thanks. And not anymore. Yeah, because I was quiet.",
+               "speakers": ["Aino"]}]
+    item = EnrichmentInput("rec1", ITEM.raw_title, organizer="Aino Virtanen", recorded_at=ITEM.recorded_at, chunks=chunks)
+    e = Enricher(MockLLM(profile), load_taxonomy()).enrich(item).enrichment
+    assert "Much better" not in e.summary and "[00:03]" not in e.summary
+    assert 4 <= len([s for s in e.summary.split(". ") if s]) <= 6 and 3 <= len(e.takeaways) <= 5
+
+
 def test_input_transcript_sampling_and_hash() -> None:
     chunks = [{"start": i * 60.0, "end": i * 60.0 + 60, "text": f"Aino: part {i} " + "x" * 200, "speakers": ["Aino"]}
               for i in range(50)]
@@ -171,6 +191,16 @@ def test_admin_overrides_survive_re_enrichment_and_null_reverts() -> None:
     assert doc["title"] == "LLM title: two" and doc["overriddenFields"] == ["topics"]
 
 
+def test_takeaways_override_and_revert() -> None:
+    doc = apply_llm(_doc(), good(), {"model": "m1"})
+    assert doc["takeaways"] == TAKEAWAYS
+    apply_patch(doc, validate_patch({"takeaways": [" Admin point one. ", "Admin point one.", "Second."]}), user="a")
+    doc = apply_llm(doc, good(takeaways=["New AI point one.", "New AI point two.", "New AI point three."]), {"model": "m2"})
+    assert doc["takeaways"] == ["Admin point one.", "Second."] and "takeaways" in doc["overriddenFields"]
+    apply_patch(doc, validate_patch({"takeaways": None}), user="a")
+    assert doc["takeaways"][0] == "New AI point one."
+
+
 def test_hidden_override() -> None:
     doc = _doc()
     apply_patch(doc, validate_patch({"hidden": True}), user="a")
@@ -180,7 +210,8 @@ def test_hidden_override() -> None:
 @pytest.mark.parametrize(
     "patch",
     [{}, {"rawTitle": "x"}, {"topics": ["nope"]}, {"topics": []}, {"level": 250}, {"contentType": "webinar"},
-     {"date": "yesterday"}, {"title": "  "}, {"hidden": "yes"}, {"keywords": "a,b"}],
+     {"date": "yesterday"}, {"title": "  "}, {"hidden": "yes"}, {"keywords": "a,b"}, {"takeaways": []},
+     {"takeaways": "one"}, {"takeaways": ["x" * 301]}],
 )
 def test_validate_patch_rejects(patch: dict[str, Any]) -> None:
     with pytest.raises(PatchError):
