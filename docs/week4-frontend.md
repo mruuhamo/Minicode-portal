@@ -74,6 +74,7 @@ CI (`.github/workflows/ci.yml`, job `frontend`) runs lint, typecheck, test and b
 | `VITE_PLAYER` | `auto` | `auto`, `stream` or `html5` (see [Video player](#video-player)). |
 | `VITE_DEMO_VIDEO_URL` | - | HTML5 video used for every item (local demo only). |
 | `VITE_FEEDBACK_URL` | - | URL for the **Give feedback** link (week 5 pilot). |
+| `VITE_LOGO_URL` / `VITE_LOGO_ALT` | - | Optional logo image (and alt text) for the standalone header's logo slot. |
 
 ## Portal integration contract
 
@@ -136,8 +137,10 @@ The admin view (for users with the `Learning.Admin` app role) is part of the sam
   - Otherwise it creates its own `BrowserRouter` with `basename = basePath`.
   - Its routes are `basePath/`, `basePath/minicodes/:id?t=<seconds>` and a not-found page.
 - **Styling.**
-  - All CSS is scoped under `.mcl-` class names, with theme variables on `.mcl-root`: `--mcl-accent`, `--mcl-fg`, `--mcl-muted`, `--mcl-border`, `--mcl-bg`, `--mcl-surface`, `--mcl-mark`, `--mcl-font` and `--mcl-radius`.
-  - The portal can override those variables to match its theme.
+  - All CSS is scoped under `.mcl-` class names. The default look follows Zure's design rules ([design-system.md](design-system.md)).
+  - Every colour, font, spacing step and radius is a design token (CSS custom property) on `.mcl-root`, for example `--mcl-color-text`, `--mcl-color-accent`, `--mcl-color-surface`, `--mcl-color-button`, `--mcl-color-tag-topic`, `--mcl-font-base`, `--mcl-font-heading`, `--mcl-space-m` and `--mcl-radius`. See the [full token table](design-system.md#tokens).
+  - The portal can override those tokens in a stylesheet loaded after `style.css` to match its theme. Keep text tokens at WCAG AA contrast.
+  - The library ships no font files. It names Neue Haas Grotesk and then Inter, and uses whatever fonts the portal loads.
   - There is no global reset. The page heading is an `h1`.
 - **Auth.**
   - Every API call sends `Authorization: Bearer <token>`.
@@ -251,4 +254,4 @@ How the backend builds `embedUrl` (`backend/minicode/search/service.py`, `stream
    - The portal origin(s) are needed for CORS (`corsAllowedOrigins`, prod) and for the SPA redirect URIs.
    - Does the portal reuse its own SPA app registration, which then needs the `Learning.Read` permission?
 4. **Admin UI.** The admin PATCH API exists. Should tag and title correction get a UI in the Learning section (week 5+), or is it enough to use it via API or tooling?
-5. **Branding.** Should the portal provide theme tokens, or are the CSS variable overrides enough?
+5. **Branding.** ✅ Answered: the UI follows Zure's design rules, and every colour, font, spacing step and radius is a design token on `.mcl-root` that the portal can override. See [design-system.md](design-system.md).

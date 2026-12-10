@@ -1,5 +1,6 @@
 // Standalone app: the Learning section in a minimal shell. The portal embeds `LearningSection` from the library instead.
 import { EventType, PublicClientApplication, type AuthenticationResult } from "@azure/msal-browser";
+import "@fontsource-variable/inter";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { learningReadScope } from "./auth/msal";
@@ -44,7 +45,10 @@ authProps().then(
       <StrictMode>
         <div className="mcl-app">
           <header className="mcl-app__bar">
-            <span className="mcl-app__brand">Learning</span>
+            <span className="mcl-app__logo">
+              {env.VITE_LOGO_URL ? <img src={env.VITE_LOGO_URL} alt={env.VITE_LOGO_ALT || "Company logo"} /> : null}
+              <span className="mcl-app__brand">Learning</span>
+            </span>
           </header>
           <main className="mcl-app__main">
             <LearningSection

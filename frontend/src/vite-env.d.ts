@@ -10,6 +10,8 @@ interface ImportMetaEnv {
   readonly VITE_PLAYER?: string;
   readonly VITE_DEMO_VIDEO_URL?: string;
   readonly VITE_FEEDBACK_URL?: string;
+  readonly VITE_LOGO_URL?: string;
+  readonly VITE_LOGO_ALT?: string;
 }
 
 interface ImportMeta {

@@ -103,6 +103,7 @@ az deployment sub what-if -l swedencentral -f infra\main.bicep -p infra\env\dev.
 ## Week 4 deliverables
 
 - [Learning section](docs/week4-frontend.md): local full-stack demo, screenshots, portal integration contract, video player / Stream embed, accessibility, open questions
+- [Design system](docs/design-system.md): Zure-style design rules and the CSS design tokens the portal can override
 
 ## Week 5 deliverables
 

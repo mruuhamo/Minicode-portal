@@ -8,14 +8,14 @@ import { chromium } from "playwright";
 
 const appUrl = (process.env.APP_URL ?? "http://localhost:5173").replace(/\/$/, "");
 const query = process.env.SEARCH_QUERY ?? "bicep";
-const outDir = resolve(import.meta.dirname, "../../docs/screenshots");
+const outDir = resolve(process.env.OUT_DIR ?? resolve(import.meta.dirname, "../../docs/screenshots"));
 await mkdir(outDir, { recursive: true });
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
 const shot = async (name) => {
   await page.screenshot({ path: resolve(outDir, `${name}.png`), fullPage: true });
-  console.log(`saved docs/screenshots/${name}.png`);
+  console.log(`saved ${resolve(outDir, `${name}.png`)}`);
 };
 
 try {

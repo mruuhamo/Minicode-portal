@@ -87,7 +87,7 @@ This consolidates the open questions from all weeks.
 |---|------|--------|-------|-----------|
 | 1 | Graph `Sites.Selected` application permission + `read` grant on the minicode site; `minicodeSiteId` | W1 | User → Entra/SharePoint admins | Send the request text from [week1-checklist](week1-checklist.md) |
 | 2 | Legal/HR approval of AI processing of presenter recordings (incl. Claude/Foundry data terms, telemetry of search text) | W1, W3, W5 | User → Legal/HR | Hold the check with the questions in the checklist |
-| 3 | Portal team meeting: integration option (library vs hosted), React/Router/MSAL versions, package distribution, branding, production release slot | W1, W4 | User → Portal team | Use the agenda in the checklist and the [integration contract](week4-frontend.md#portal-integration-contract) |
+| 3 | Portal team meeting: integration option (library vs hosted), React/Router/MSAL versions, package distribution, production release slot (branding done: Zure design tokens, see [design-system.md](design-system.md)) | W1, W4 | User → Portal team | Use the agenda in the checklist and the [integration contract](week4-frontend.md#portal-integration-contract) |
 | 4 | Azure subscription, OIDC deploy identity, GitHub environments `dev` / `prod-plan` / `prod` with **prod approvers** | W1, W6 | Cloud team + repo admin | [Runbook §1](runbook.md#1-one-time-setup-per-environment) |
 | 5 | API + SPA app registrations (`Learning.Read` scope, `Learning.Admin` role, curators assigned); set `apiClientId`. Read access via scope consent, or assignment-required? | W1, W3 | Entra admin | Create them, then fill in `infra/env/*.bicepparam` |
 | 6 | Portal origins for CORS (`corsAllowedOrigins`) and the SPA redirect URIs | W4 | Portal team | Provide the origins |
