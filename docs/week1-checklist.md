@@ -22,7 +22,7 @@ Decisions to record: portal integration approach, auth app regs, history scope, 
 
 ## 2. Graph `Sites.Selected` access request (to M365 / Entra admins)
 
-> **Subject:** Request: read-only Graph access to the minicode Teams channel SharePoint site
+> **Subject:** Request: Graph access (read + write to one upload folder) to the minicode Teams channel SharePoint site
 >
 > Hi,
 >
@@ -30,17 +30,17 @@ Decisions to record: portal integration approach, auth app regs, history scope, 
 >
 > We request:
 > 1. An app registration `minicode-ingest-<dev|prod>` with Microsoft Graph **application** permission **`Sites.Selected`** (admin consent). `Sites.Selected` grants no access by itself.
-> 2. A **read** grant for that app on the minicode site only:
+> 2. A **write** grant for that app on the minicode site only (`write` includes read; it is needed for the admin "Upload minicode" feature, which stores videos in a "Minicode uploads" folder on the same site):
 >    ```http
 >    POST https://graph.microsoft.com/v1.0/sites/{site-id}/permissions
 >    {
->      "roles": ["read"],
+>      "roles": ["write"],
 >      "grantedToIdentities": [{ "application": { "id": "<app-client-id>", "displayName": "minicode-ingest" } }]
 >    }
 >    ```
->    (or `Grant-PnPAzureADAppSitePermission -AppId <id> -DisplayName minicode-ingest -Site <url> -Permissions Read`)
+>    (or `Grant-PnPAzureADAppSitePermission -AppId <id> -DisplayName minicode-ingest -Site <url> -Permissions Write`)
 >
-> The app will only read recordings (`.mp4`) and their metadata/transcripts from that site's document library; it does not write or access any other site. Credentials are a certificate in Azure Key Vault (or a managed-identity federated credential).
+> The app reads recordings (`.mp4`) and their metadata/transcripts from that site's document library. It writes only to the **Minicode uploads** folder (videos that curators upload because they are missing from the Teams Recordings folder), and it does not access any other site. If write is not acceptable, a `read` grant still works for everything except uploads. Credentials are a certificate in Azure Key Vault (or a managed-identity federated credential).
 >
 > Site URL: `<https://company.sharepoint.com/sites/...>`  -  Teams channel: `<team / minicode>`
 >

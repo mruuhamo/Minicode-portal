@@ -85,7 +85,7 @@ This consolidates the open questions from all weeks.
 
 | # | Item | Source | Owner | Next step |
 |---|------|--------|-------|-----------|
-| 1 | Graph `Sites.Selected` application permission + `read` grant on the minicode site; `minicodeSiteId` | W1 | User → Entra/SharePoint admins | Send the request text from [week1-checklist](week1-checklist.md) |
+| 1 | Graph `Sites.Selected` application permission + `write` grant on the minicode site (write only for admin uploads; read is enough otherwise); `minicodeSiteId` | W1 | User → Entra/SharePoint admins | Send the request text from [week1-checklist](week1-checklist.md) |
 | 2 | Legal/HR approval of AI processing of presenter recordings (incl. Claude/Foundry data terms, telemetry of search text) | W1, W3, W5 | User → Legal/HR | Hold the check with the questions in the checklist |
 | 3 | Portal team meeting: integration option (library vs hosted), React/Router/MSAL versions, package distribution, production release slot (branding done: Zure design tokens, see [design-system.md](design-system.md)) | W1, W4 | User → Portal team | Use the agenda in the checklist and the [integration contract](week4-frontend.md#portal-integration-contract) |
 | 4 | Azure subscription, OIDC deploy identity, GitHub environments `dev` / `prod-plan` / `prod` with **prod approvers** | W1, W6 | Cloud team + repo admin | [Runbook §1](runbook.md#1-one-time-setup-per-environment) |
@@ -109,6 +109,7 @@ This consolidates the open questions from all weeks.
 | 22 | CORS: Flex Consumption platform CORS covers origins only. Confirm that browsers can read `X-Correlation-Id` (needed only for support diagnostics) | W6 | Developer | Check in dev; else rely on the `correlationId` in error bodies |
 | 23 | Source list cleanup (duplicate header row, 6 duplicate titles) and dates for the inventory | W1 | Developer | **Done** for the cleanup: 217 unique titles, [report](inventory-report.md) regenerated. Dates still come from the Graph inventory once access exists |
 | 24 | Pilot fixes | W6 | Developer | Triage feedback into [pilot-fixes](pilot-fixes.md), fix P1/P2, then release |
+| 25 | Admin upload ("Upload minicode"): the Graph upload session into the "Minicode uploads" folder, the folder creation and the delta sync recognising uploads by drive item ID are built and tested against mocks only. The Stream embed URL for uploaded items is also unverified | Upload | Developer | **Partial**: verify with one real upload once the write grant exists (create folder, chunked upload, delta sync shows no duplicate, player embed) |
 
 ## Pilot status
 

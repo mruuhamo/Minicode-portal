@@ -93,6 +93,24 @@ type, level, or to **hide** it (for example a non-minicode upload or a recording
 
 Changes are visible in search within a few seconds.
 
+### Upload a minicode
+
+Use **Upload** (top right, admins only) for a recording that was not picked up automatically, for example one recorded
+outside the minicode channel.
+
+![Upload page](screenshots/upload.png)
+
+1. **Video:** choose an `.mp4`, `.m4v`, `.mov` or `.webm` file (up to 2 GB by default). It is stored in the
+   **Minicode uploads** folder on the minicode SharePoint site and plays in the same player as other minicodes.
+2. **Transcript:** either **Transcribe video** (Azure AI Speech, Finnish or English; takes a few minutes for a long
+   video) or **Upload video transcript**: a `.vtt` file, a Teams transcript download (`.docx`) or a `.txt` file.
+   A `.txt` file has no timestamps, so viewers can search it but can't jump to a point in the video.
+3. **Summary and key takeaways:** write them yourself, or **Let AI create summary and takeaways** from the transcript
+   and then edit the result. The AI needs a transcript first.
+4. Pick the **tags** and fill in the title (naming convention), presenter, recording date, content type and level.
+5. **Save** publishes the minicode straight away (it is not sent to the review queue) and it appears in search within
+   seconds. The **Uploaded** view in the admin list shows all uploads. **Cancel** deletes the uploaded files.
+
 ## For presenters
 
 See **[How to publish a minicode](minicode-process.md)**: name the meeting, pick tags, record with transcription on,

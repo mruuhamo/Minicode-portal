@@ -128,14 +128,14 @@ If the portal uses different major versions, tell us. Option B avoids the versio
 | `onTelemetry` | `(event: TelemetryEvent) => void` | - | Privacy-conscious usage events (search, no results, hit click, open, feedback click) for App Insights `trackEvent`. See [week 5](week5-process-pilot.md#usage-telemetry). |
 | `devRoleToggle` | `boolean` | `false` | Local dev only (backend `AUTH_MODE=dev`): shows an Admin/Reader role switch. Never enable it in production. |
 
-The admin view (for users with the `Learning.Admin` app role) is part of the same component, at `basePath + "/admin"`.
+The admin view (for users with the `Learning.Admin` app role) is part of the same component, at `basePath + "/admin"`, and so is the admin **upload page** at `basePath + "/upload"` (an **Upload** button in the section header, admins only). Uploads use `POST/GET/DELETE /api/manage/uploads[/{id}]`, `PUT .../video` (chunked, `Content-Range`, chunks a multiple of 320 KiB), `POST .../transcript` (`.vtt`, `.docx`, `.txt`), `POST .../transcribe`, `POST .../ai-summary` and `POST .../save`. All need `Learning.Admin`. Video requests are up to 16 MB per chunk, so a proxy in front of the API must allow that body size.
 
 **Behaviour the portal can rely on**
 
 - **Routing.**
   - Inside a React Router context, the section uses the host router (`useInRouterContext`).
   - Otherwise it creates its own `BrowserRouter` with `basename = basePath`.
-  - Its routes are `basePath/`, `basePath/minicodes/:id?t=<seconds>` and a not-found page.
+  - Its routes are `basePath/`, `basePath/minicodes/:id?t=<seconds>`, `basePath/admin...`, `basePath/upload` and a not-found page.
 - **Styling.**
   - All CSS is scoped under `.mcl-` class names. The default look follows Zure's design rules ([design-system.md](design-system.md)).
   - Every colour, font, spacing step and radius is a design token (CSS custom property) on `.mcl-root`, for example `--mcl-color-text`, `--mcl-color-accent`, `--mcl-color-surface`, `--mcl-color-button`, `--mcl-color-tag-topic`, `--mcl-font-base`, `--mcl-font-heading`, `--mcl-space-m` and `--mcl-radius`. See the [full token table](design-system.md#tokens).

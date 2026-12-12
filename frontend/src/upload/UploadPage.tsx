@@ -545,7 +545,7 @@ function UploadForm({ taxonomy }: { taxonomy: Taxonomy | undefined }) {
           <div className="mcl-field">
             <label htmlFor="mcl-u-title">Title</label>
             <input id="mcl-u-title" value={form.title} maxLength={200} onChange={(e) => set("title", e.target.value)} {...fieldProps("title")} />
-            <p className="mcl-field__note">A short, descriptive title without dates or "Minicode" prefixes (see the naming convention).</p>
+            <p className="mcl-field__note">Follow the naming convention: "Minicode: " and a short topic in English, no dates.</p>
             {fieldError("title")}
           </div>
           <div className="mcl-field-row">

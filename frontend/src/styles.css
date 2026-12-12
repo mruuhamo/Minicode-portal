@@ -1056,3 +1056,11 @@ fieldset.mcl-topics {
   display: block;
   cursor: default;
 }
+.mcl-root a.mcl-nav__upload,
+.mcl-root a.mcl-nav__upload:hover {
+  color: var(--mcl-color-button-text);
+  text-decoration: none;
+}
+.mcl-root a.mcl-nav__upload:hover {
+  color: var(--mcl-color-button-hover-text);
+}

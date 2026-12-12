@@ -49,6 +49,13 @@ param claudeDeployment string = 'claude-sonnet-4-6'
 @minValue(1)
 param expiryWarningDays int = 30
 
+@description('SharePoint folder (on the minicode site) that admin uploads are stored in. Needs a Sites.Selected write grant.')
+param uploadFolder string = 'Minicode uploads'
+
+@description('Largest video an admin can upload, in MB.')
+@minValue(1)
+param uploadMaxMb int = 2048
+
 @description('Language of the generated summaries.')
 param summaryLanguage string = 'English'
 
@@ -226,6 +233,8 @@ module functionApp 'modules/functionapp.bicep' = {
       CLAUDE_DEPLOYMENT: claudeDeployment
       SUMMARY_LANGUAGE: summaryLanguage
       EXPIRY_WARNING_DAYS: string(expiryWarningDays)
+      UPLOAD_FOLDER: uploadFolder
+      UPLOAD_MAX_MB: string(uploadMaxMb)
       AUTH_MODE: 'entra' // never 'dev' in Azure; the code also refuses dev mode in prod
       AUTH_TENANT_ID: subscription().tenantId
       API_CLIENT_ID: apiClientId
