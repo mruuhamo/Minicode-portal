@@ -37,5 +37,6 @@ export function useLinks() {
       `${root}/minicodes/${encodeURIComponent(id)}${start !== undefined ? `?t=${Math.floor(start)}` : ""}`,
     admin: (search = "") => `${root}/admin${search}`,
     adminEdit: (id: string) => `${root}/admin/minicodes/${encodeURIComponent(id)}`,
+    upload: () => `${root}/upload`,
   };
 }

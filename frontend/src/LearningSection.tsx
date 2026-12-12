@@ -17,6 +17,7 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { demoVideoFor } from "./player/demoVideo";
 import type { PlayerMode, PlayerOptions } from "./player/types";
 import { safeTelemetry, type TelemetryHandler } from "./telemetry";
+import { UploadPage } from "./upload/UploadPage";
 import "./styles.css";
 
 export interface LearningSectionProps {
@@ -80,7 +81,8 @@ function initialDevRole(): DevRole {
 
 /**
  * The Learning section: minicode listing with search and filters, a detail page with video and jump-to-timestamp,
- * and the admin view (`admin`, Learning.Admin role only) for correcting titles and tags.
+ * and the admin view (`admin`, Learning.Admin role only) for correcting titles and tags, and `upload` (also
+ * Learning.Admin) for adding a minicode that wasn't ingested from the Teams channel.
  *
  * Mount it either inside the portal's own React Router (a route like `/learning/*`; pass the same `basePath`), or
  * standalone, in which case it creates its own `BrowserRouter` with `basename={basePath}`.
@@ -156,6 +158,14 @@ export function LearningSection({
           element={
             <AdminGuard>
               <AdminEditPage />
+            </AdminGuard>
+          }
+        />
+        <Route
+          path="upload"
+          element={
+            <AdminGuard>
+              <UploadPage />
             </AdminGuard>
           }
         />

@@ -10,19 +10,20 @@ import { useLabels } from "../hooks/useLabels";
 
 const ADMIN_PAGE_SIZE = 25;
 
-type View = "review" | "all" | "expiring" | "hidden";
+type View = "review" | "all" | "expiring" | "uploaded" | "hidden";
 const VIEWS: { id: View; label: string }[] = [
   { id: "review", label: "Needs review" },
   { id: "all", label: "All" },
   { id: "expiring", label: "Expiring soon" },
+  { id: "uploaded", label: "Uploaded" },
   { id: "hidden", label: "Hidden" },
 ];
 
 function readView(value: string | null): View {
-  return value === "all" || value === "hidden" || value === "expiring" ? value : "review";
+  return value === "all" || value === "hidden" || value === "expiring" || value === "uploaded" ? value : "review";
 }
 
-/** Admin catalogue: needs-review queue (default), all minicodes or hidden ones; state lives in the URL. */
+/** Admin catalogue: needs-review queue (default), all, expiring, uploaded or hidden minicodes; state lives in the URL. */
 export function AdminListPage() {
   const { api } = useLearning();
   const links = useLinks();
@@ -40,6 +41,7 @@ export function AdminListPage() {
         needsReview: view === "review" ? true : undefined,
         hidden: view === "hidden" ? true : undefined,
         expiring: view === "expiring" ? true : undefined,
+        origin: view === "uploaded" ? "upload" : undefined,
         q: q || undefined,
         top: ADMIN_PAGE_SIZE,
         skip: (page - 1) * ADMIN_PAGE_SIZE,
@@ -66,7 +68,13 @@ export function AdminListPage() {
 
   const countFor = (v: View) =>
     data
-      ? { review: data.counts.needsReview, hidden: data.counts.hidden, expiring: data.counts.expiring, all: data.counts.total }[v]
+      ? {
+          review: data.counts.needsReview,
+          hidden: data.counts.hidden,
+          expiring: data.counts.expiring,
+          uploaded: data.counts.uploaded,
+          all: data.counts.total,
+        }[v]
       : undefined;
 
   return (
@@ -120,7 +128,9 @@ export function AdminListPage() {
             ? "Nothing needs review right now."
             : view === "expiring"
               ? `No recordings expire within ${data.counts.expiryWarningDays ?? 30} days.`
-              : "No minicodes match."}</p>
+              : view === "uploaded"
+                ? "No uploaded minicodes yet."
+                : "No minicodes match."}</p>
       )}
       {data && data.items.length > 0 && (
         <div className="mcl-tablewrap">
@@ -154,11 +164,12 @@ export function AdminListPage() {
                           {r}
                         </li>
                       ))}
+                      {row.origin === "upload" && <li className="mcl-badge mcl-badge--upload">uploaded</li>}
                       {row.hidden && <li className="mcl-badge">hidden</li>}
                       {row.overriddenFields.length > 0 && (
                         <li className="mcl-badge mcl-badge--edited">edited: {row.overriddenFields.join(", ")}</li>
                       )}
-                      {!row.needsReview && !row.hidden && row.overriddenFields.length === 0 && (
+                      {!row.needsReview && !row.hidden && row.overriddenFields.length === 0 && row.origin !== "upload" && (
                         <li className="mcl-badge mcl-badge--ok">ok</li>
                       )}
                     </ul>

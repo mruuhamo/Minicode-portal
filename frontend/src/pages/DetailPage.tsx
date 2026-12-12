@@ -101,7 +101,21 @@ export function DetailPage() {
                 </p>
               )}
             </div>
-            {data.chapters.length > 0 && (
+            {data.chapters.length > 0 && data.hasTimestamps === false && (
+              <section className="mcl-chapters" aria-labelledby="mcl-chapters-heading">
+                <h2 id="mcl-chapters-heading">Transcript</h2>
+                <p className="mcl-field__note">This transcript has no timestamps, so it can't jump to a point in the video.</p>
+                <ol>
+                  {data.chapters.map((c, i) => (
+                    <li key={i} className="mcl-chapter mcl-chapter--static">
+                      {c.speakers.length > 0 && <span className="mcl-hit__speakers">{c.speakers.join(", ")}</span>}
+                      <span className="mcl-chapter__preview">{c.preview}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {data.chapters.length > 0 && data.hasTimestamps !== false && (
               <section className="mcl-chapters" aria-labelledby="mcl-chapters-heading">
                 <h2 id="mcl-chapters-heading">Transcript sections</h2>
                 <ol>

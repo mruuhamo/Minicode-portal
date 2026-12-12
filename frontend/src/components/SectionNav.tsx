@@ -10,7 +10,8 @@ export function SectionNav() {
   const location = useLocation();
 
   if (!me?.isAdmin && !feedbackUrl && !devRole) return null;
-  const page = location.pathname.slice(root.length).startsWith("/admin") ? "admin" : location.pathname.includes("/minicodes/") ? "detail" : "listing";
+  const sub = location.pathname.slice(root.length);
+  const page = sub.startsWith("/admin") ? "admin" : sub.startsWith("/upload") ? "upload" : location.pathname.includes("/minicodes/") ? "detail" : "listing";
 
   return (
     <nav className="mcl-nav" aria-label="Learning section">
@@ -27,6 +28,11 @@ export function SectionNav() {
         )}
       </ul>
       <div className="mcl-nav__tools">
+        {me?.isAdmin && (
+          <NavLink className="mcl-button mcl-button--primary mcl-nav__upload" to={links.upload()}>
+            Upload
+          </NavLink>
+        )}
         {devRole && (
           <label className="mcl-devrole">
             <span>Dev role</span>

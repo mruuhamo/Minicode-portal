@@ -942,3 +942,117 @@ fieldset.mcl-topics {
   margin-top: var(--mcl-space-m);
 }
 
+
+/* --- upload a minicode (admin) --- */
+.mcl-upload__form {
+  max-width: 60rem;
+}
+.mcl-upload__section {
+  margin-top: var(--mcl-space-l);
+}
+.mcl-upload__section > h2 {
+  margin-bottom: var(--mcl-space-xs);
+}
+.mcl-upload__section .mcl-player,
+.mcl-upload__placeholder {
+  margin-bottom: var(--mcl-space-s);
+}
+.mcl-upload__placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: var(--mcl-color-surface);
+  border: var(--mcl-stroke) dashed var(--mcl-color-border-strong);
+  border-radius: var(--mcl-radius);
+  color: var(--mcl-color-text-muted);
+  font-family: var(--mcl-font-heading);
+}
+.mcl-upload__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mcl-space-xs);
+  margin-bottom: var(--mcl-space-xs);
+}
+.mcl-upload__progress {
+  width: 100%;
+  height: 0.5rem;
+  accent-color: var(--mcl-color-accent);
+}
+.mcl-upload__transcript {
+  background: var(--mcl-color-surface);
+  border-radius: var(--mcl-radius);
+  padding: var(--mcl-space-s);
+  margin-top: var(--mcl-space-xs);
+}
+.mcl-upload__transcript h3 {
+  margin: 0 0 var(--mcl-space-2xs);
+  font-size: var(--mcl-text-m);
+}
+.mcl-upload__transcript ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--mcl-space-2xs);
+  font-size: var(--mcl-text-s);
+}
+.mcl-upload__transcript li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mcl-space-2xs);
+}
+.mcl-upload__cue {
+  flex: 1 1 20rem;
+}
+.mcl-upload__footer {
+  margin-top: var(--mcl-space-l);
+  padding-top: var(--mcl-space-s);
+  border-top: var(--mcl-stroke) solid var(--mcl-color-border);
+}
+.mcl-upload__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--mcl-space-xs);
+}
+.mcl-field__error {
+  margin: 0;
+  padding-left: var(--mcl-space-2xs);
+  border-left: 0.25rem solid var(--mcl-color-error);
+  font-size: var(--mcl-text-s);
+  font-weight: 600;
+  color: var(--mcl-color-text);
+}
+.mcl-root [aria-invalid="true"] {
+  border-color: var(--mcl-color-error);
+  box-shadow: 0 0 0 var(--mcl-stroke) var(--mcl-color-error);
+}
+.mcl-spinner {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-right: var(--mcl-space-2xs);
+  vertical-align: -0.1em;
+  border: 0.15em solid var(--mcl-color-border);
+  border-top-color: var(--mcl-color-accent);
+  border-radius: 50%;
+  animation: mcl-spin 0.9s linear infinite;
+}
+@keyframes mcl-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mcl-spinner {
+    animation: none;
+  }
+}
+.mcl-root .mcl-badge--upload {
+  background: var(--mcl-color-tag-topic);
+  border-color: var(--mcl-color-tag-topic);
+  color: var(--mcl-color-tag-text);
+}
+.mcl-root .mcl-chapter--static {
+  display: block;
+  cursor: default;
+}

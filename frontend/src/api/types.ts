@@ -38,6 +38,10 @@ export interface MinicodeDetail extends MinicodeSummary {
   /** Stream (SharePoint) iframe player URL; null when the item has no listItemUniqueId. */
   embedUrl: string | null;
   transcriptSource: string | null;
+  /** False for a plain-text transcript upload: no timestamps, so no jump-to-time links. Missing = true. */
+  hasTimestamps?: boolean;
+  /** "teams" (Recordings folder, ingested automatically) or "upload" (added on the admin Upload page). */
+  origin?: "teams" | "upload";
   chunkCount: number | null;
   chapters: Chapter[];
 }
@@ -51,6 +55,8 @@ export interface ChunkHit {
   /** Fragments with `<em>` markers from the search engine; render with <Highlight>, never as raw HTML. */
   highlights: string[];
   text: string | null;
+  /** False for chunks of an untimed (plain-text) transcript: show no time link. Missing = true. */
+  timed?: boolean;
   url: string | null;
 }
 
@@ -143,6 +149,7 @@ export interface AdminRow extends Expiry {
   contentType: string | null;
   level: number | null;
   hidden: boolean;
+  origin?: "teams" | "upload";
   overriddenFields: string[];
   needsReview: boolean;
   reviewReasons: string[];
@@ -155,6 +162,8 @@ export interface AdminListParams {
   hidden?: boolean;
   /** Only recordings that expire within the warning window (soonest first). */
   expiring?: boolean;
+  /** Only minicodes added on the Upload page ("upload") or ingested from Teams ("teams"). */
+  origin?: "upload" | "teams";
   q?: string;
   top?: number;
   skip?: number;
@@ -162,7 +171,7 @@ export interface AdminListParams {
 
 export interface AdminPage {
   count: number;
-  counts: { total: number; needsReview: number; hidden: number; expiring?: number; expiryWarningDays?: number };
+  counts: { total: number; needsReview: number; hidden: number; expiring?: number; uploaded?: number; expiryWarningDays?: number };
   items: AdminRow[];
 }
 
@@ -216,4 +225,70 @@ export interface EnrichResult {
 
 export interface ReindexResult {
   index: Record<string, unknown>;
+}
+
+// --- upload a minicode (/api/manage/uploads) ------------------------------------------------------
+
+export interface UploadVideo {
+  fileName: string;
+  size: number;
+  received: number;
+  complete: boolean;
+  /** Drive item id once the upload is complete; it becomes the minicode id. */
+  itemId?: string | null;
+  webUrl?: string | null;
+  embedUrl?: string | null;
+  contentType?: string | null;
+}
+
+export interface UploadTranscript {
+  status: "none" | "transcribing" | "ready" | "failed";
+  fileName?: string | null;
+  source?: string;
+  cueCount?: number;
+  /** False for plain text without timestamps. */
+  timed?: boolean;
+  language?: string | null;
+  duration?: number;
+  error?: string;
+  startedAt?: string;
+  preview?: { start: number; startLabel: string | null; speaker: string | null; text: string }[];
+}
+
+export interface UploadAi {
+  summary: string | null;
+  takeaways: string[];
+  title: string | null;
+  presenter: string | null;
+  topics: string[];
+  contentType: string | null;
+  level: number | null;
+  model: string;
+  needsReview: boolean;
+  generatedAt: string;
+}
+
+export interface UploadDraft {
+  id: string;
+  createdBy: string | null;
+  createdAt: string;
+  video: UploadVideo | null;
+  transcript: UploadTranscript;
+  ai: UploadAi | null;
+  maxVideoBytes: number;
+  /** Chunk size for PUT .../video (a multiple of 320 KiB, as Graph upload sessions require). */
+  chunkBytes: number;
+  /** SharePoint folder the video is stored in. */
+  folder: string;
+}
+
+export interface UploadSave {
+  title: string;
+  presenter: string;
+  date: string;
+  topics: string[];
+  contentType: string;
+  level: number | null;
+  summary: string;
+  takeaways?: string[];
 }

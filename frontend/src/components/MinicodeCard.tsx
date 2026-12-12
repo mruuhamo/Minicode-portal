@@ -37,30 +37,34 @@ export function MinicodeCard({
         <div className="mcl-hits">
           <h4 className="mcl-hits__title">Matches in the transcript</h4>
           <ul>
-            {hits.map((hit) => (
-              <li key={hit.chunkId}>
-                <Link
-                  className="mcl-hit"
-                  to={links.detail(item.id, hit.start)}
-                  onClick={() => telemetry({ name: "hit_click", properties: { minicodeId: item.id, rank, start: hit.start } })}
-                  aria-label={`Play from ${hit.startLabel}: ${stripTags(hit.highlights[0] ?? hit.text ?? "")}`}
-                >
-                  <span className="mcl-hit__time">▶ {hit.startLabel}</span>
-                  {hit.speakers.length > 0 && <span className="mcl-hit__speakers">{hit.speakers.join(", ")}</span>}
-                  <span className="mcl-hit__text">
-                    {hit.highlights.length ? (
-                      hit.highlights.map((h, i) => (
-                        <span key={i} className="mcl-hit__fragment">
-                          <Highlight text={h} />
-                        </span>
-                      ))
-                    ) : (
-                      hit.text
-                    )}
-                  </span>
-                </Link>
-              </li>
-            ))}
+            {hits.map((hit) => {
+              const timed = hit.timed !== false;
+              const preview = stripTags(hit.highlights[0] ?? hit.text ?? "");
+              return (
+                <li key={hit.chunkId}>
+                  <Link
+                    className="mcl-hit"
+                    to={timed ? links.detail(item.id, hit.start) : links.detail(item.id)}
+                    onClick={() => telemetry({ name: "hit_click", properties: { minicodeId: item.id, rank, start: timed ? hit.start : 0 } })}
+                    aria-label={timed ? `Play from ${hit.startLabel}: ${preview}` : `Open (transcript without timestamps): ${preview}`}
+                  >
+                    {timed && <span className="mcl-hit__time">▶ {hit.startLabel}</span>}
+                    {hit.speakers.length > 0 && <span className="mcl-hit__speakers">{hit.speakers.join(", ")}</span>}
+                    <span className="mcl-hit__text">
+                      {hit.highlights.length ? (
+                        hit.highlights.map((h, i) => (
+                          <span key={i} className="mcl-hit__fragment">
+                            <Highlight text={h} />
+                          </span>
+                        ))
+                      ) : (
+                        hit.text
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       )}
