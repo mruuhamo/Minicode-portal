@@ -45,6 +45,7 @@ class Manifest:
     attempts: int = 0
     error: str | None = None
     updated_at: str | None = None
+    origin: str | None = None  # "upload": added through the admin upload page; the delta sync leaves it alone
     history: list[str] = field(default_factory=list)
 
     @classmethod

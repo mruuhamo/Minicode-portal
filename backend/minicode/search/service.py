@@ -90,6 +90,9 @@ def api_view(doc: dict[str, Any], admin: bool = False, now: datetime | None = No
         "embedUrl": stream_embed_url(doc.get("webUrl"), doc.get("listItemUniqueId")),
         "durationSeconds": doc.get("durationSeconds"),
         "transcriptSource": doc.get("transcriptSource"),
+        # False for a plain-text transcript upload: no timestamps, so no jump-to-time links
+        "hasTimestamps": doc.get("transcriptSource") != "uploaded-text",
+        "origin": doc.get("origin") or "teams",
         "chunkCount": doc.get("chunkCount"),
         **expiry_info(doc.get("expiresAt"), now or datetime.now(UTC), warning_days),
     }
@@ -202,6 +205,8 @@ class SearchService:
                     "chunkId": d["id"], "start": d["start"], "end": d["end"], "startLabel": mmss(d["start"]),
                     "speakers": d.get("speakers") or [], "highlights": highlights,
                     "text": None if highlights else (d.get("content") or "")[:240],
+                    # untimed (plain-text upload) chunks are all 0-0 s: no jump-to-time link
+                    "timed": float(d.get("end") or 0) > 0,
                     "url": timestamp_url(d.get("webUrl"), d["start"]),
                 })
         ordered = sorted(groups.values(), key=lambda g: g["rank"])

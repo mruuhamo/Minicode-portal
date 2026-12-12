@@ -127,6 +127,28 @@ def manage_reindex(req: func.HttpRequest) -> func.HttpResponse:
     return _dispatch(req)
 
 
+# Upload a minicode (admin): draft -> video chunks -> transcript -> AI summary -> save / cancel.
+@app.route(route="manage/uploads", methods=["POST"], auth_level=func.AuthLevel.ANONYMOUS)
+def upload_create(req: func.HttpRequest) -> func.HttpResponse:
+    return _dispatch(req)
+
+
+@app.route(route="manage/uploads/{id}", methods=["GET", "DELETE"], auth_level=func.AuthLevel.ANONYMOUS)
+def upload_draft(req: func.HttpRequest) -> func.HttpResponse:
+    return _dispatch(req)
+
+
+@app.route(route="manage/uploads/{id}/video", methods=["PUT"], auth_level=func.AuthLevel.ANONYMOUS)
+def upload_video(req: func.HttpRequest) -> func.HttpResponse:
+    return _dispatch(req)
+
+
+@app.route(route="manage/uploads/{id}/{action:regex(^(transcript|transcribe|ai-summary|save)$)}", methods=["POST"],
+           auth_level=func.AuthLevel.ANONYMOUS)
+def upload_action(req: func.HttpRequest) -> func.HttpResponse:
+    return _dispatch(req)
+
+
 def _sync_lock():  # noqa: ANN202
     return build_sync_lock(build_store(Settings.from_env()))
 

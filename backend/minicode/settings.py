@@ -61,7 +61,10 @@ class AppSettings:
     read_scope: str = "Learning.Read"
     dev_user: str = "dev.user@localhost"
     dev_roles: tuple[str, ...] = ("Learning.Admin",)
-
+    # upload minicode (admin)
+    upload_folder: str = "Minicode uploads"  # folder on the channel's SharePoint site (needs Sites.Selected write)
+    upload_max_mb: int = 2048
+    media_dir: Path = field(default_factory=lambda: REPO_ROOT / "frontend" / "public" / "local-media")  # mock mode
     @classmethod
     def from_env(cls) -> AppSettings:
         d = cls()
@@ -98,6 +101,9 @@ class AppSettings:
             read_scope=_env("AUTH_READ_SCOPE", d.read_scope) or "",
             dev_user=_env("AUTH_DEV_USER", d.dev_user) or "",
             dev_roles=tuple(r.strip() for r in (_env("AUTH_DEV_ROLES", ",".join(d.dev_roles)) or "").split(",") if r.strip()),
+            upload_folder=(_env("UPLOAD_FOLDER", d.upload_folder) or d.upload_folder).strip("/"),
+            upload_max_mb=max(1, int(_env("UPLOAD_MAX_MB", str(d.upload_max_mb)) or d.upload_max_mb)),
+            media_dir=Path(_env("MINICODE_MEDIA_DIR") or d.media_dir),
         )
 
 
@@ -199,6 +205,48 @@ class Components:
         from minicode.api.auth import build_authenticator
 
         return build_authenticator(self.settings)
+
+    @cached_property
+    def uploads(self):  # noqa: ANN201
+        return build_upload_service(self)
+
+
+def build_upload_service(c: Components, ingestion=None):  # noqa: ANN001, ANN201 - ingestion: config.Settings
+    """Graph mode: Graph upload sessions into the uploads folder + Azure Speech. Mock mode: local media + Speech fake."""
+    from minicode.ingestion.audio import FfmpegAudioExtractor, LocalAudioExtractor
+    from minicode.ingestion.config import Settings, speech_tokens
+    from minicode.ingestion.http import StaticTokenProvider
+    from minicode.ingestion.speech import SpeechBatchClient, SpeechOptions
+    from minicode.uploads.service import UploadService
+    from minicode.uploads.sinks import GraphVideoSink, LocalVideoSink
+
+    s = c.settings
+    ing = ingestion or Settings.from_env()
+    options = SpeechOptions(locale=ing.speech_locale, candidate_locales=ing.candidate_locales)
+    if ing.source == "graph":
+        from minicode.ingestion.graph import GraphClient, GraphRecordingSource
+
+        client = GraphClient()
+        source = GraphRecordingSource(ing.site_id, drive_id=ing.drive_id, folder_path=ing.folder, client=client)
+        sink = GraphVideoSink(client, lambda: source.drive_id, s.upload_folder)
+        audio = FfmpegAudioExtractor
+    else:
+        sink = LocalVideoSink(s.media_dir)
+        audio = LocalAudioExtractor
+
+    def speech() -> SpeechBatchClient | None:
+        if ing.ai_endpoint:  # Azure AI Speech, or the local Speech fake on localhost
+            return SpeechBatchClient(ing.ai_endpoint, speech_tokens(ing.ai_endpoint), options=options)
+        if ing.source == "graph":
+            return None
+        from minicode.speechfake.server import FakeSpeechService
+
+        base = "https://local-speech.invalid"  # in-process canned Speech fake (no server needed)
+        return SpeechBatchClient(base, StaticTokenProvider(), transport=FakeSpeechService().transport(base),
+                                 options=options)
+
+    return UploadService(c.store, c.repository, c.enricher, c.indexer, sink, speech, audio,
+                         max_video_bytes=s.upload_max_mb * 1024 * 1024, folder=s.upload_folder)
 
 
 def build_llm(settings: AppSettings, provider: str | None = None):  # noqa: ANN201

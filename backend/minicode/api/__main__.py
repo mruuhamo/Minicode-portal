@@ -14,15 +14,18 @@ from urllib.parse import parse_qs, urlsplit
 from minicode.api.routes import Api, ApiRequest
 from minicode.settings import AppSettings, Components
 
+SIMPLE_CONTENT_TYPES = ("", "text/plain", "multipart/form-data", "application/x-www-form-urlencoded")
+
 
 def make_handler(api: Api, cors_origin: str | None) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         def _dispatch(self) -> None:
             parts = urlsplit(self.path)
             length = int(self.headers.get("Content-Length") or 0)
-            if self.command in ("POST", "PATCH") and not (self.headers.get("Content-Type") or "").startswith(
-                    "application/json"):
-                # Forces a CORS preflight, so other websites can't drive the (admin-by-default) dev server.
+            ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            if self.command in ("POST", "PATCH", "PUT") and ctype in SIMPLE_CONTENT_TYPES:
+                # Only non-"simple" types (JSON, octet-stream uploads) force a CORS preflight, so other
+                # websites can't drive the (admin-by-default) dev server.
                 if length:
                     self.rfile.read(length)  # drain, else the unread body makes the socket reset (WinError 10053)
                 self.send_response(415)
@@ -42,14 +45,15 @@ def make_handler(api: Api, cors_origin: str | None) -> type[BaseHTTPRequestHandl
             self.end_headers()
             self.wfile.write(payload)
 
-        do_GET = do_POST = do_PATCH = _dispatch  # noqa: N815
+        do_GET = do_POST = do_PATCH = do_PUT = do_DELETE = _dispatch  # noqa: N815
 
         def do_OPTIONS(self) -> None:  # noqa: N802 - CORS preflight for the week 4 SPA dev server
             self.send_response(204)
             if cors_origin:
                 self.send_header("Access-Control-Allow-Origin", cors_origin)
-                self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS")
-                self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Dev-Roles, X-Correlation-Id")
+                self.send_header("Access-Control-Allow-Methods", "GET, POST, PATCH, PUT, DELETE, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers",
+                                 "Authorization, Content-Type, Content-Range, X-Dev-Roles, X-Correlation-Id")
             self.end_headers()
 
     return Handler

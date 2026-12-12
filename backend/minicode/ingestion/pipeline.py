@@ -176,6 +176,9 @@ class IngestionPipeline:
         if since and rec.recorded_at and rec.recorded_at < since:
             return "out_of_window"
         m = self.state.get(rec.id)
+        if m is not None and m.origin == "upload" and m.stage != Stage.DELETED:
+            # Uploaded through the admin page (same drive item id): transcript and metadata are already saved.
+            return "upload_managed"
         same = m is not None and m.etag == rec.etag
         if m and same and not self.config.force:
             if m.stage == Stage.CHUNKED and not (m.transcript_source == "azure-speech" and rec.has_transcript):
@@ -294,6 +297,7 @@ class IngestionPipeline:
             (ARTIFACTS, f"chunks/{recording_id}.json"),
             (ARTIFACTS, f"recordings/{recording_id}.json"),
             (ARTIFACTS, f"audio/{recording_id}.{AUDIO_EXTENSION}"),
+            *((TRANSCRIPTS, f"raw/{recording_id}.upload.{ext}") for ext in ("vtt", "docx", "txt")),
         ):
             self.store.delete(container, path)
         m = self.state.get(recording_id) or Manifest(id=recording_id)

@@ -28,6 +28,8 @@ from pathlib import Path
 from typing import Any, Protocol
 from urllib.parse import parse_qs, urlsplit
 
+import httpx
+
 from minicode.ingestion.fakes import SAMPLES_DIR, speech_result_from_script
 
 log = logging.getLogger(__name__)
@@ -257,6 +259,15 @@ class FakeSpeechService:
     def wait(self, timeout: float | None = None) -> bool:
         """Test helper: block until every submitted job has finished."""
         return all(job.done.wait(timeout) for job in list(self.jobs.values()))
+
+    def transport(self, base: str) -> httpx.MockTransport:
+        """In-process httpx transport (no HTTP server): point SpeechBatchClient at `base` with this transport."""
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            status, body = self.handle(request.method, str(request.url), request.content, base)
+            return httpx.Response(status) if body is None else httpx.Response(status, json=body)
+
+        return httpx.MockTransport(handler)
 
     def close(self) -> None:
         self._worker.shutdown(wait=False, cancel_futures=True)

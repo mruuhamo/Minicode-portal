@@ -109,6 +109,12 @@ class EnrichmentPipeline:
         doc.update(fields)
         doc["sourceHash"] = source_hash
         input_hash = item.input_hash(PROMPT_VERSION, self.enricher.llm.name)
+        if not force and doc.get("origin") == "upload":
+            # Uploads are curated by an admin when saved; only an explicit re-enrich (force) calls the LLM.
+            if source_changed:
+                self.repo.upsert(compute_effective(doc))
+                return "refreshed"
+            return "unchanged"
         if not force and doc.get("llm") and (doc.get("enrichment") or {}).get("inputHash") == input_hash:
             if source_changed:
                 # e.g. an extended expiry: no new LLM call, but the catalogue and index must follow.

@@ -10,6 +10,12 @@ GET   /api/manage/minicodes/{id}      admin view (LLM output, overrides, audit)
 PATCH /api/manage/minicodes/{id}      title/tag/summary corrections (override LLM values; null reverts)
 POST  /api/manage/enrich              {"force": bool, "ids": [...]} enrich + index
 POST  /api/manage/reindex             rebuild search documents from the catalogue
+POST  /api/manage/uploads             upload a minicode: create a draft (then the routes below, all on /uploads/{id})
+GET   .../uploads/{id}                draft state (polls a running Speech job)       DELETE: cancel + clean up
+PUT   .../uploads/{id}/video          ?fileName= raw chunk + Content-Range: bytes a-b/total (Graph upload session)
+POST  .../uploads/{id}/transcript     ?fileName= raw .vtt/.docx/.txt   POST .../transcribe: Speech job on the video
+POST  .../uploads/{id}/ai-summary     enrichment LLM on the attached transcript (400 without one)
+POST  .../uploads/{id}/save           metadata -> catalogue (origin "upload", visible at once) + search index
 Admin routes use the `manage/` prefix: Azure Functions reserves routes starting with `admin`.
 Multi-valued filters accept repeated parameters or comma-separated values (OR within, AND across).
 """
@@ -29,6 +35,7 @@ from minicode.enrichment.repository import PatchError, apply_patch, validate_pat
 from minicode.ingestion.http import HttpError
 from minicode.search.backend import Filters, IndexNotFound
 from minicode.taxonomy import load_taxonomy
+from minicode.uploads.service import UploadError
 
 log = logging.getLogger(__name__)
 MAX_TOP = 100
@@ -158,6 +165,7 @@ def admin_row(doc: dict[str, Any], expiry: dict[str, Any] | None = None) -> dict
         "contentType": doc.get("contentType"),
         "level": doc.get("level"),
         "hidden": bool(doc.get("hidden")),
+        "origin": doc.get("origin") or "teams",
         "overriddenFields": doc.get("overriddenFields") or [],
         "needsReview": bool(reasons),
         "reviewReasons": reasons,
@@ -184,6 +192,14 @@ class Api:
             ("PATCH", r"manage/minicodes/(?P<id>[^/]+)", True, self.admin_patch),
             ("POST", r"manage/enrich", True, self.admin_enrich),
             ("POST", r"manage/reindex", True, self.admin_reindex),
+            ("POST", r"manage/uploads", True, self.upload_create),
+            ("GET", r"manage/uploads/(?P<id>[^/]+)", True, self.upload_get),
+            ("DELETE", r"manage/uploads/(?P<id>[^/]+)", True, self.upload_cancel),
+            ("PUT", r"manage/uploads/(?P<id>[^/]+)/video", True, self.upload_video),
+            ("POST", r"manage/uploads/(?P<id>[^/]+)/transcript", True, self.upload_transcript),
+            ("POST", r"manage/uploads/(?P<id>[^/]+)/transcribe", True, self.upload_transcribe),
+            ("POST", r"manage/uploads/(?P<id>[^/]+)/ai-summary", True, self.upload_ai_summary),
+            ("POST", r"manage/uploads/(?P<id>[^/]+)/save", True, self.upload_save),
         ):
             self.routes.append((method, re.compile(rf"^/?(?:api/)?{pattern}/?$"), admin, handler))
 
@@ -218,6 +234,8 @@ class Api:
             return resp
         except BadRequest as e:
             return error(400, str(e))
+        except UploadError as e:
+            return error(e.status, str(e), **({"fields": e.fields} if e.fields else {}))
         except PatchError as e:
             return error(400, str(e))
         except NotFound as e:
@@ -282,11 +300,15 @@ class Api:
         expiring = (req.one("expiring") or "").lower()
         if expiring not in ("", "true", "false"):
             raise BadRequest("expiring must be true or false")
+        origin = (req.one("origin") or "").lower()
+        if origin not in ("", "upload", "teams"):
+            raise BadRequest("origin must be upload or teams")
         q = (req.one("q", "") or "").casefold()
         svc = self.c.search_service
         rows = [admin_row(d, svc.expiry(d.get("expiresAt"))) for d in self.c.repository.list() if d.get("status") != "deleted"]
         counts = {"total": len(rows), "needsReview": sum(r["needsReview"] for r in rows),
                   "hidden": sum(r["hidden"] for r in rows), "expiring": sum(bool(r["expiryStatus"]) for r in rows),
+                  "uploaded": sum(r["origin"] == "upload" for r in rows),
                   "expiryWarningDays": svc.expiry_warning_days}
         if needs_review:
             rows = [r for r in rows if r["needsReview"] == (needs_review == "true")]
@@ -294,6 +316,8 @@ class Api:
             rows = [r for r in rows if r["hidden"] == (hidden == "true")]
         if expiring:
             rows = [r for r in rows if bool(r["expiryStatus"]) == (expiring == "true")]
+        if origin:
+            rows = [r for r in rows if r["origin"] == origin]
         if q:
             rows = [r for r in rows if q in " ".join(str(r.get(k) or "") for k in ("title", "rawTitle", "presenter")).casefold()]
         if expiring == "true":
@@ -335,3 +359,36 @@ class Api:
 
     def admin_reindex(self, req: ApiRequest, p: Principal, _: dict[str, str]) -> ApiResponse:
         return ApiResponse(200, {"index": self.c.indexer.sync()})
+
+    # --- upload a minicode (admin) -------------------------------------------------------------------
+
+    def upload_create(self, req: ApiRequest, p: Principal, _: dict[str, str]) -> ApiResponse:
+        return ApiResponse(201, self.c.uploads.create(p.display))
+
+    def upload_get(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        return ApiResponse(200, self.c.uploads.get(args["id"]))
+
+    def upload_cancel(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        self.c.uploads.cancel(args["id"])
+        return ApiResponse(200, {"cancelled": args["id"]})
+
+    def upload_video(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        headers = {k.lower(): v for k, v in req.headers.items()}
+        return ApiResponse(200, self.c.uploads.put_video_chunk(
+            args["id"], req.one("fileName"), headers.get("content-range"), req.body, headers.get("content-type")))
+
+    def upload_transcript(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        return ApiResponse(200, self.c.uploads.put_transcript(args["id"], req.one("fileName"), req.body))
+
+    def upload_transcribe(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        return ApiResponse(202, self.c.uploads.transcribe(args["id"]))
+
+    def upload_ai_summary(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        body = req.json() if req.body else {}
+        if not isinstance(body, dict):
+            raise BadRequest("body must be a JSON object")
+        return ApiResponse(200, self.c.uploads.ai_summary(args["id"], body))
+
+    def upload_save(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        saved = self.c.uploads.save(args["id"], req.json(), p.display)
+        return ApiResponse(201, self.c.search_service.get_minicode(saved["id"], admin=True) or saved)
