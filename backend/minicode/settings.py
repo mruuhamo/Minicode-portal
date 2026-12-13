@@ -198,7 +198,7 @@ class Components:
 
         s = self.settings
         return SearchService(self.search_backend, self.repository, self.embedder, s.search_index_prefix, s.semantic_ranker,
-                             expiry_warning_days=s.expiry_warning_days)
+                             expiry_warning_days=s.expiry_warning_days, store=self.store)
 
     @cached_property
     def authenticator(self):  # noqa: ANN201

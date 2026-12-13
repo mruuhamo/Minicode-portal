@@ -1,7 +1,10 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { beforeAll, describe, expect, it } from "vitest";
+import { transcript } from "../test/fixtures";
 import { renderSection } from "../test/render";
+import { API, server } from "../test/server";
 
 beforeAll(() => {
   // jsdom has no media pipeline: make metadata "loaded" so seeking applies immediately
@@ -26,6 +29,56 @@ describe("DetailPage", () => {
     await user.click(screen.getByRole("button", { name: /00:00/ }));
     await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/learning/minicodes/01MOCKBICEP?t=0"));
     expect(video.currentTime).toBe(0);
+  });
+
+  it("shows the full transcript and highlights the row that is playing", async () => {
+    const user = userEvent.setup();
+    renderSection("/learning/minicodes/01MOCKBICEP", { player: "html5", demoVideoUrl: "/demo.mp4" });
+
+    const list = await screen.findByRole("list", { name: "Transcript" });
+    const rows = within(list).getAllByRole("button");
+    expect(rows).toHaveLength(3);
+    expect(rows[1]).toHaveTextContent(/Today we look at module versioning\..*end of cue\.$/); // not truncated
+    expect(within(list).getAllByText("Aino Virtanen")).toHaveLength(1); // speaker only when it changes
+    expect(rows[0]).toHaveAttribute("aria-current", "true");
+
+    const video = screen.getByLabelText("Video: Minicode: Bicep private registry") as HTMLVideoElement;
+    video.currentTime = 130;
+    fireEvent.timeUpdate(video);
+    await waitFor(() => expect(rows[2]).toHaveAttribute("aria-current", "true"));
+    expect(rows[0]).not.toHaveAttribute("aria-current");
+
+    await user.click(rows[1]!);
+    await waitFor(() => expect(screen.getByTestId("location")).toHaveTextContent("/learning/minicodes/01MOCKBICEP?t=7"));
+    expect(video.currentTime).toBe(7);
+    expect(rows[1]).toHaveAttribute("aria-current", "true");
+  });
+
+  it("shows untimed transcripts as plain text without seek buttons", async () => {
+    server.use(
+      http.get(`${API}/minicodes/:id/transcript`, () =>
+        HttpResponse.json({
+          ...transcript,
+          timed: false,
+          source: "uploaded-text",
+          segments: [{ start: 0, end: 0, startLabel: null, speaker: null, text: "Plain paragraph one." }],
+        }),
+      ),
+    );
+    renderSection("/learning/minicodes/01MOCKBICEP");
+    const list = await screen.findByRole("list", { name: "Transcript" });
+    expect(list).toHaveTextContent("Plain paragraph one.");
+    expect(within(list).queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getByText(/no timestamps/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Follow along")).not.toBeInTheDocument();
+  });
+
+  it("falls back to the indexed sections when the transcript can't be loaded", async () => {
+    server.use(http.get(`${API}/minicodes/:id/transcript`, () => HttpResponse.json({ error: "boom" }, { status: 500 })));
+    renderSection("/learning/minicodes/01MOCKBICEP");
+    const list = await screen.findByRole("list", { name: "Transcript" });
+    await waitFor(() => expect(within(list).getAllByRole("button")).toHaveLength(2));
+    expect(list).toHaveTextContent("Pushing to the registry");
   });
 
   it("embeds the Stream player with the start time", async () => {

@@ -1056,6 +1056,36 @@ fieldset.mcl-topics {
   display: block;
   cursor: default;
 }
+.mcl-root .mcl-transcript {
+  max-height: none;
+  overflow: visible;
+}
+.mcl-transcript__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--mcl-space-2xs) var(--mcl-space-xs);
+}
+.mcl-transcript__follow {
+  font-size: var(--mcl-text-xs);
+  color: var(--mcl-color-text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  cursor: pointer;
+}
+.mcl-root .mcl-transcript__list {
+  position: relative; /* rows' offsetTop is relative to the list, for follow-along scrolling */
+  max-height: 70vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 56rem) {
+  .mcl-root .mcl-transcript__list {
+    max-height: 50vh;
+  }
+}
 .mcl-root a.mcl-nav__upload,
 .mcl-root a.mcl-nav__upload:hover {
   color: var(--mcl-color-button-text);

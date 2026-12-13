@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import logging
 import math
 from collections import Counter
 from collections.abc import Callable
@@ -17,6 +18,9 @@ from minicode.enrichment.repository import CatalogRepository
 from minicode.search.backend import Filters, SearchBackend, SearchRequest
 from minicode.search.indexer import edm, parent_fields, search_key
 from minicode.search.schema import FACETS, chunks_index, recordings_index
+from minicode.storage import TRANSCRIPTS, BlobStore, get_json
+
+log = logging.getLogger(__name__)
 
 LIST_FIELDS = ("id", "title", "summary", "presenter", "date", "topics", "contentType", "level", "language", "keywords",
                "webUrl", "durationSeconds", "expiresAt")
@@ -133,7 +137,9 @@ class SearchService:
         semantic: bool = False,
         expiry_warning_days: int = DEFAULT_EXPIRY_WARNING_DAYS,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        store: BlobStore | None = None,
     ) -> None:
+        self.store = store
         self.backend = backend
         self.repo = repository
         self.embedder = embedder
@@ -175,6 +181,40 @@ class SearchService:
         if admin:
             view["audit"] = self.repo.audit(recording_id)[-20:]
         return view
+
+    def get_transcript(self, recording_id: str, admin: bool = False) -> dict[str, Any] | None:
+        """Full cue-level transcript for the detail page (the chunks above are search-sized, up to ~3 minutes).
+
+        Reads transcripts/parsed/{id}.json written by ingestion and uploads. Without a blob store, or when that file is
+        missing, it falls back to the indexed chunk texts so the page still shows the whole text.
+        """
+        doc = self.repo.get(recording_id)
+        if doc is None or doc.get("status") == "deleted" or (doc.get("hidden") and not admin):
+            return None
+        timed = doc.get("transcriptSource") != "uploaded-text"
+        parsed = None
+        if self.store is not None:
+            try:
+                if self.store.exists(TRANSCRIPTS, f"parsed/{recording_id}.json"):
+                    parsed = get_json(self.store, TRANSCRIPTS, f"parsed/{recording_id}.json")
+            except Exception as e:  # noqa: BLE001 - fall back to the chunks rather than failing the page
+                log.warning("could not read the parsed transcript of %s: %s", recording_id, e)
+        if parsed and parsed.get("cues"):
+            source = parsed.get("source") or doc.get("transcriptSource")
+            timed = timed and source != "uploaded-text"
+            segments = [{"start": c["start"], "end": c["end"], "speaker": c.get("speaker"), "text": c["text"]}
+                        for c in parsed["cues"] if (c.get("text") or "").strip()]
+            language = parsed.get("language") or doc.get("language")
+        else:
+            source, language = doc.get("transcriptSource"), doc.get("language")
+            req = SearchRequest(filters=Filters(recording_ids=[recording_id], kinds=["chunk"], include_hidden=True),
+                                top=1000, order_by=[("chunkIndex", False)], select=["start", "end", "speakers", "content"])
+            segments = [{"start": h.doc["start"], "end": h.doc["end"], "speaker": ", ".join(h.doc.get("speakers") or []) or None,
+                         "text": h.doc.get("content") or ""}
+                        for h in self.backend.search(self.chunks_name, req).hits]
+        for s in segments:
+            s["startLabel"] = mmss(s["start"]) if timed else None
+        return {"id": recording_id, "source": source, "language": language, "timed": timed, "segments": segments}
 
     def search(self, q: str, filters: Filters, top: int = 10, skip: int = 0, hits_per_recording: int = 3) -> dict[str, Any]:
         q = (q or "").strip()

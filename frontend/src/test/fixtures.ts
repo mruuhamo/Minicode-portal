@@ -1,4 +1,4 @@
-import type { AdminDetail, AdminPage, Me, MinicodeDetail, MinicodeSummary, Page, SearchResponse, Taxonomy } from "../api/types";
+import type { AdminDetail, AdminPage, Me, MinicodeDetail, MinicodeSummary, Page, SearchResponse, Taxonomy, Transcript } from "../api/types";
 
 export const taxonomy: Taxonomy = {
   topic: [
@@ -109,6 +109,18 @@ export const detail: MinicodeDetail = {
   chapters: [
     { start: 0, end: 125, startLabel: "00:00", speakers: ["Aino Virtanen"], preview: "Welcome everyone", url: null },
     { start: 125, end: 190, startLabel: "02:05", speakers: ["Aino Virtanen"], preview: "Pushing to the registry", url: null },
+  ],
+};
+
+export const transcript: Transcript = {
+  id: "01MOCKBICEP",
+  source: "teams",
+  language: "en-US",
+  timed: true,
+  segments: [
+    { start: 0, end: 7, startLabel: "00:00", speaker: "Aino Virtanen", text: "Welcome everyone" },
+    { start: 7, end: 125, startLabel: "00:07", speaker: "Aino Virtanen", text: `Today we look at module versioning. ${"Long cue text. ".repeat(20)}end of cue.` },
+    { start: 125, end: 190, startLabel: "02:05", speaker: "Mikko", text: "Pushing to the registry" },
   ],
 };
 

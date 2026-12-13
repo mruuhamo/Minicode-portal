@@ -3,6 +3,8 @@ import { Link, useParams, useSearchParams } from "react-router";
 import { ErrorMessage } from "../components/ErrorMessage";
 import { ExpiryBadge } from "../components/ExpiryBadge";
 import { TagList } from "../components/TagList";
+import { TranscriptPanel } from "../components/TranscriptPanel";
+import type { TranscriptSegment } from "../api/types";
 import { useLearning, useLinks } from "../context";
 import { formatDate, formatDuration, formatTimestamp, labelsFrom } from "../format";
 import { useAsync } from "../hooks/useAsync";
@@ -21,12 +23,37 @@ export function DetailPage() {
   // nonce 0 = initial position from the URL (no autoplay); every chapter click bumps it so seeking always happens
   const [seek, setSeek] = useState<Seek>({ seconds: t, nonce: 0 });
   const [prevT, setPrevT] = useState(t);
+  // playback position reported by the HTML5 player; null until it plays (the Stream iframe never reports it)
+  const [playhead, setPlayhead] = useState<number | null>(null);
   if (t !== prevT) {
     setPrevT(t);
-    if (t !== seek.seconds) setSeek({ seconds: t, nonce: seek.nonce + 1 });
+    if (t !== seek.seconds) {
+      setSeek({ seconds: t, nonce: seek.nonce + 1 });
+      setPlayhead(null);
+    }
   }
 
   const { data, error, loading } = useAsync(`minicode:${id}`, (signal) => api.getMinicode(id, signal));
+  const transcript = useAsync(`transcript:${id}`, (signal) => api.getTranscript(id, signal));
+  const [prevId, setPrevId] = useState(id);
+  if (id !== prevId) {
+    setPrevId(id);
+    setPlayhead(null);
+  }
+
+  // fall back to the indexed sections if the full transcript can't be loaded
+  const segments: TranscriptSegment[] =
+    transcript.data?.segments ??
+    (transcript.error && data
+      ? data.chapters.map((c) => ({
+          start: c.start,
+          end: c.end,
+          startLabel: c.startLabel,
+          speaker: c.speakers.join(", ") || null,
+          text: c.preview,
+        }))
+      : []);
+  const timed = transcript.data ? transcript.data.timed : data?.hasTimestamps !== false;
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -42,6 +69,7 @@ export function DetailPage() {
 
   const playFrom = (seconds: number) => {
     setSeek((s) => ({ seconds, nonce: s.nonce + 1 }));
+    setPlayhead(seconds);
     setPrevT(Math.floor(seconds));
     setParams((p) => {
       const next = new URLSearchParams(p);
@@ -72,7 +100,13 @@ export function DetailPage() {
           </p>
           <div className="mcl-detail__layout">
             <div className="mcl-detail__main">
-              <VideoPlayer options={player} minicode={data} seek={seek} title={`Video: ${data.title}`} />
+              <VideoPlayer
+                options={player}
+                minicode={data}
+                seek={seek}
+                title={`Video: ${data.title}`}
+                onTimeUpdate={setPlayhead}
+              />
               {seek.seconds > 0 && (
                 <p className="mcl-detail__position" aria-live="polite">
                   Starting at {formatTimestamp(seek.seconds)}
@@ -101,44 +135,13 @@ export function DetailPage() {
                 </p>
               )}
             </div>
-            {data.chapters.length > 0 && data.hasTimestamps === false && (
-              <section className="mcl-chapters" aria-labelledby="mcl-chapters-heading">
-                <h2 id="mcl-chapters-heading">Transcript</h2>
-                <p className="mcl-field__note">This transcript has no timestamps, so it can't jump to a point in the video.</p>
-                <ol>
-                  {data.chapters.map((c, i) => (
-                    <li key={i} className="mcl-chapter mcl-chapter--static">
-                      {c.speakers.length > 0 && <span className="mcl-hit__speakers">{c.speakers.join(", ")}</span>}
-                      <span className="mcl-chapter__preview">{c.preview}</span>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            )}
-            {data.chapters.length > 0 && data.hasTimestamps !== false && (
-              <section className="mcl-chapters" aria-labelledby="mcl-chapters-heading">
-                <h2 id="mcl-chapters-heading">Transcript sections</h2>
-                <ol>
-                  {data.chapters.map((c) => {
-                    const active = seek.seconds >= c.start && seek.seconds < c.end;
-                    return (
-                      <li key={c.start}>
-                        <button
-                          type="button"
-                          className={`mcl-chapter${active ? " mcl-chapter--active" : ""}`}
-                          aria-current={active ? "true" : undefined}
-                          onClick={() => playFrom(c.start)}
-                        >
-                          <span className="mcl-hit__time">▶ {c.startLabel}</span>
-                          {c.speakers.length > 0 && <span className="mcl-hit__speakers">{c.speakers.join(", ")}</span>}
-                          <span className="mcl-chapter__preview">{c.preview}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
-              </section>
-            )}
+            <TranscriptPanel
+              segments={segments}
+              timed={timed}
+              currentTime={playhead ?? seek.seconds}
+              onSeek={playFrom}
+              loading={transcript.loading}
+            />
           </div>
         </article>
       )}

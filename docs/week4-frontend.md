@@ -13,8 +13,9 @@ Both builds come from the same source.
 | Full-text and transcript search, with highlighted chunk hits and timestamps | `ListingPage`, `components/MinicodeCard.tsx`, `components/Highlight.tsx` |
 | Filters (topic, presenter, content type, level, language, date range), with facet counts | `components/FilterPanel.tsx` |
 | Filter, search and page state kept in the URL query string (shareable, back/forward work) | `src/listingState.ts` |
-| Detail page: video, summary, tags, transcript sections and "Open in Stream" | `src/pages/DetailPage.tsx` |
-| Jump to a timestamp: a search hit opens `/minicodes/{id}?t=125`, and chapter buttons seek in place | `DetailPage`, `src/player/*` |
+| Detail page: video, summary, tags, the full transcript and "Open in Stream" | `src/pages/DetailPage.tsx`, `components/TranscriptPanel.tsx` |
+| Jump to a timestamp: a search hit opens `/minicodes/{id}?t=125`, and transcript rows seek in place | `DetailPage`, `src/player/*` |
+| Full transcript: every cue with time and speaker, no truncation; the playing row is highlighted (`aria-current`) from the HTML5 player's `timeupdate` (the Stream iframe can't report time, so it highlights the last seek); "Follow along" scrolls only the panel and pauses while the pointer or focus is inside it; untimed `.txt` transcripts render as plain text | `components/TranscriptPanel.tsx` (`GET /api/minicodes/{id}/transcript`; falls back to the detail `chapters` if that call fails) |
 | Entra ID sign-in (MSAL React) and `Learning.Read` API tokens; dev mode with no Entra | `src/auth/*`, `src/main.tsx` |
 | Typed API client for the week 3 endpoints | `src/api/client.ts`, `src/api/types.ts` |
 
@@ -240,7 +241,7 @@ How the backend builds `embedUrl` (`backend/minicode/search/service.py`, `stream
   - Facet counts are shown.
   - Search shows the highlighted hits.
   - Clicking a hit navigates to `?t=`.
-- On the detail page: the summary, tags and chapters render, the HTML5 seek happens, and Stream mode uses the iframe with `st`.
+- On the detail page: the summary, tags and full transcript render (untruncated, untimed as plain text, chapter fallback), the HTML5 seek happens, `timeupdate` moves the highlighted row, and Stream mode uses the iframe with `st`.
 - `LearningSection` mounts under a host router at `basePath`, and sends tokens from `getAccessToken`.
 
 ## Open questions

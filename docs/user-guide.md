@@ -45,6 +45,12 @@ Opening it from a search
 passage starts playback at that time. If the video doesn't play, you may not have access to the original Teams channel
 recording in SharePoint/Stream. Ask the minicode organisers.
 
+Next to the video is the **full transcript**: every sentence with its time and speaker. Click a line (or Tab to it and
+press Enter) to jump there. The line that is playing is highlighted, and **Follow along** keeps it in view as the video
+plays; scrolling stops while your mouse or keyboard focus is in the transcript, and you can turn it off. (With the
+Stream player the highlight shows the line you last jumped to, because Stream doesn't report its position.) Transcripts
+uploaded as `.txt` have no times, so they show as plain text.
+
 ![Detail](screenshots/detail.png)
 
 ### Keyboard and screen readers

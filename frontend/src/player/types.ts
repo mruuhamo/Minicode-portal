@@ -15,6 +15,11 @@ export interface PlayerProps {
   seek: Seek;
   /** Accessible name for the player region. */
   title: string;
+  /**
+   * Playback position updates (seconds), used to highlight the transcript row that is playing.
+   * Optional: the Stream iframe is cross-origin and cannot report its position.
+   */
+  onTimeUpdate?: (seconds: number) => void;
 }
 
 export type PlayerComponent = ComponentType<PlayerProps>;

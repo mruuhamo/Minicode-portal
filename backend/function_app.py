@@ -92,6 +92,11 @@ def get_minicode(req: func.HttpRequest) -> func.HttpResponse:
     return _dispatch(req)
 
 
+@app.route(route="minicodes/{id}/transcript", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
+def get_transcript(req: func.HttpRequest) -> func.HttpResponse:
+    return _dispatch(req)
+
+
 @app.route(route="search", methods=["GET"], auth_level=func.AuthLevel.ANONYMOUS)
 def search(req: func.HttpRequest) -> func.HttpResponse:
     return _dispatch(req)

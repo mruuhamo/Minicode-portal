@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { detail, listPage, reader, searchPage, taxonomy } from "./fixtures";
+import { detail, listPage, reader, searchPage, taxonomy, transcript } from "./fixtures";
 
 export const API = "http://api.test/api";
 
@@ -28,6 +28,11 @@ export const handlers = [
     requests.push(request);
     if (params.id !== detail.id) return HttpResponse.json({ error: "not found" }, { status: 404 });
     return HttpResponse.json(detail);
+  }),
+  http.get(`${API}/minicodes/:id/transcript`, ({ request, params }) => {
+    requests.push(request);
+    if (params.id !== detail.id) return HttpResponse.json({ error: "not found" }, { status: 404 });
+    return HttpResponse.json(transcript);
   }),
 ];
 

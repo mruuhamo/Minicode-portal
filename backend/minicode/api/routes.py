@@ -2,6 +2,7 @@
 
 GET   /api/minicodes                 ?tags=&contentType=&level=&presenter=&language=&from=&to=&top=&skip=&sort=
 GET   /api/minicodes/{id}            detail + chapters (timestamps)
+GET   /api/minicodes/{id}/transcript full transcript: every cue with start/end/speaker (timed=false for .txt uploads)
 GET   /api/search                    ?q=&tags=&presenter=&from=&to=... facets + grouped chunk hits with timestamps
 GET   /api/taxonomy                  tag ids + labels for the filter UI
 GET   /api/me                        signed-in user, roles and isAdmin (drives the admin view in the SPA)
@@ -184,6 +185,7 @@ class Api:
         for method, pattern, admin, handler in (
             ("GET", r"minicodes", False, self.list_minicodes),
             ("GET", r"minicodes/(?P<id>[^/]+)", False, self.get_minicode),
+            ("GET", r"minicodes/(?P<id>[^/]+)/transcript", False, self.get_transcript),
             ("GET", r"search", False, self.search),
             ("GET", r"taxonomy", False, self.taxonomy),
             ("GET", r"me", False, self.me),
@@ -267,6 +269,12 @@ class Api:
         if view is None:
             raise NotFound(f"minicode {args['id']} not found")
         return ApiResponse(200, view)
+
+    def get_transcript(self, req: ApiRequest, p: Principal, args: dict[str, str]) -> ApiResponse:
+        body = self.c.search_service.get_transcript(args["id"], admin=False)
+        if body is None:
+            raise NotFound(f"minicode {args['id']} not found")
+        return ApiResponse(200, body)
 
     def search(self, req: ApiRequest, p: Principal, _: dict[str, str]) -> ApiResponse:
         q = req.one("q", "") or ""

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { PlayerProps } from "./types";
 
-export function Html5Player({ src, seek, title }: PlayerProps & { src: string }) {
+export function Html5Player({ src, seek, title, onTimeUpdate }: PlayerProps & { src: string }) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -21,7 +21,15 @@ export function Html5Player({ src, seek, title }: PlayerProps & { src: string })
 
   return (
     <div className="mcl-player mcl-player--html5">
-      <video ref={ref} src={src} controls preload="metadata" aria-label={title}>
+      <video
+        ref={ref}
+        src={src}
+        controls
+        preload="metadata"
+        aria-label={title}
+        onTimeUpdate={onTimeUpdate ? (e) => onTimeUpdate(e.currentTarget.currentTime) : undefined}
+        onSeeked={onTimeUpdate ? (e) => onTimeUpdate(e.currentTarget.currentTime) : undefined}
+      >
         <track kind="captions" />
       </video>
     </div>

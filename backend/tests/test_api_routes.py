@@ -66,6 +66,33 @@ def test_get_minicode_and_404(api) -> None:  # noqa: ANN001
     assert call(api, "DELETE", "/api/minicodes")[0] == 405
 
 
+def test_full_transcript_lists_every_cue_untruncated(api) -> None:  # noqa: ANN001
+    from minicode.enrichment.inputs import mmss
+    from minicode.storage import TRANSCRIPTS, get_json, put_json
+
+    rec = rid(api)
+    status, body = call(api, "GET", f"/api/minicodes/{rec}/transcript")
+    parsed = get_json(api.c.store, TRANSCRIPTS, f"parsed/{rec}.json")
+    assert status == 200 and body["timed"] is True
+    assert len(body["segments"]) == len([c for c in parsed["cues"] if c["text"].strip()]) > len(call(api, "GET", f"/api/minicodes/{rec}")[1]["chapters"])
+    first = body["segments"][0]
+    assert first["text"] == parsed["cues"][0]["text"] and first["startLabel"] == mmss(parsed["cues"][0]["start"]) and "speaker" in first
+
+    long_text = "word " * 200
+    put_json(api.c.store, TRANSCRIPTS, f"parsed/{rec}.json",
+             {**parsed, "source": "uploaded-text", "cues": [{"start": 0, "end": 0, "text": long_text, "speaker": None}]})
+    _, body = call(api, "GET", f"/api/minicodes/{rec}/transcript")
+    assert body["timed"] is False and body["segments"][0]["text"] == long_text and body["segments"][0]["startLabel"] is None
+
+    api.c.store.delete(TRANSCRIPTS, f"parsed/{rec}.json")  # falls back to the indexed chunks
+    _, body = call(api, "GET", f"/api/minicodes/{rec}/transcript")
+    assert body["segments"] and len(body["segments"][0]["text"]) > 160
+
+    assert call(api, "PATCH", f"/api/manage/minicodes/{rec}", body={"hidden": True})[0] == 200
+    assert call(api, "GET", f"/api/minicodes/{rec}/transcript")[0] == 404
+    assert call(api, "GET", "/api/minicodes/nope/transcript")[0] == 404
+
+
 def test_taxonomy_endpoint(api) -> None:  # noqa: ANN001
     status, body = call(api, "GET", "/api/taxonomy")
     assert status == 200 and {"topic", "content_type", "level", "version"} <= set(body)

@@ -31,6 +31,24 @@ export interface Chapter {
   url: string | null;
 }
 
+export interface TranscriptSegment {
+  start: number;
+  end: number;
+  /** null for untimed (.txt) transcripts. */
+  startLabel: string | null;
+  speaker: string | null;
+  text: string;
+}
+
+export interface Transcript {
+  id: string;
+  source: string | null;
+  language: string | null;
+  /** false for .txt uploads: no timestamps, so no seeking. */
+  timed: boolean;
+  segments: TranscriptSegment[];
+}
+
 export interface MinicodeDetail extends MinicodeSummary {
   /** 3-5 key takeaways (AI-generated or admin-corrected); empty before enrichment. */
   takeaways: string[];

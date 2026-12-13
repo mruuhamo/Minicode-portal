@@ -74,6 +74,7 @@ All routes sit under `/api`. Every route needs a valid Entra access token for th
 |---|---|
 | `GET /api/minicodes?tags=&contentType=&level=&presenter=&language=&from=&to=&sort=date\|+date\|title\|level&top=&skip=` | Browse with filters, paging and facets. Tags within a facet are OR'ed; facets are AND'ed. |
 | `GET /api/minicodes/{id}` | Detail view with chapters (chunk timestamps + URLs) |
+| `GET /api/minicodes/{id}/transcript` | Full transcript for the detail page: `{id, source, language, timed, segments: [{start, end, startLabel, speaker, text}]}`, one segment per cue from `transcripts/parsed/{id}.json` (falls back to the chunk texts). `timed` is false for `.txt` uploads. Same visibility rules as the detail view. |
 | `GET /api/search?q=&tags=&presenter=&from=&to=&top=&skip=` | Hybrid search with facets and highlighted chunk hits with timestamps |
 | `GET /api/taxonomy` | Tag lists for the UI filters |
 | `GET /api/manage/minicodes/{id}` | Admin view: raw title, LLM output, overrides, audit |

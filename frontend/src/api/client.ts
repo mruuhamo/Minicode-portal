@@ -14,6 +14,7 @@ import type {
   SearchParams,
   SearchResponse,
   Taxonomy,
+  Transcript,
   UploadDraft,
   UploadSave,
 } from "./types";
@@ -50,6 +51,8 @@ export interface ApiClient {
   listMinicodes(params?: ListParams, signal?: AbortSignal): Promise<Page<MinicodeSummary>>;
   search(params: SearchParams, signal?: AbortSignal): Promise<SearchResponse>;
   getMinicode(id: string, signal?: AbortSignal): Promise<MinicodeDetail>;
+  /** Full cue-level transcript (every phrase with its timestamp); `timed` is false for .txt uploads. */
+  getTranscript(id: string, signal?: AbortSignal): Promise<Transcript>;
   getTaxonomy(signal?: AbortSignal): Promise<Taxonomy>;
   /** Signed-in user and app roles (roles are only in the API access token, so the SPA asks the API). */
   me(signal?: AbortSignal): Promise<Me>;
@@ -158,6 +161,7 @@ export function createApiClient({ baseUrl, getToken, devRoles, fetch: fetchImpl 
       get("/minicodes", { ...filterQuery(p), sort: p.sort, top: p.top, skip: p.skip }, signal),
     search: (p, signal) => get("/search", { q: p.q, ...filterQuery(p), top: p.top, skip: p.skip }, signal),
     getMinicode: (id, signal) => get(`/minicodes/${enc(id)}`, {}, signal),
+    getTranscript: (id, signal) => get(`/minicodes/${enc(id)}/transcript`, {}, signal),
     getTaxonomy: (signal) => get("/taxonomy", {}, signal),
     me: (signal) => get("/me", {}, signal),
     listAdmin: (p = {}, signal) =>
